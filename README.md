@@ -12,3 +12,5 @@ no watermark.
 - Rendering runs in real time, so keep the tab open and visible while it works.
 
 The whole site is `index.html`, served with GitHub Pages.
+
+Live at https://unanswered0001-cmyk.github.io/rankcut/
