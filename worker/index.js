@@ -1,6 +1,6 @@
 // RankCut subscription API: a Cloudflare Worker that talks to Stripe.
 //
-// Secrets (set with `wrangler secret put`):
+// Secrets (set with 'wrangler secret put'):
 //   STRIPE_SECRET_KEY  your Stripe secret key (sk_test_... or sk_live_...)
 //   CODE_SECRET        any long random string; signs customers' access codes
 // Variables (in wrangler.toml):
@@ -52,7 +52,7 @@ class UserError extends Error {
 function encode(obj, prefix, out = []) {
   for (const [k, v] of Object.entries(obj)) {
     if (v === undefined || v === null) continue;
-    const key = prefix ? `${prefix}[${k}]` : k;
+    const key = prefix ? prefix + "[" + k + "]" : k;
     if (typeof v === 'object') encode(v, key, out);
     else out.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(v)));
   }
