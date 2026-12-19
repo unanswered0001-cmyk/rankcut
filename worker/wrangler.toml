@@ -1,0 +1,15 @@
+name = "rankcut-api"
+main = "index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Stripe SANDBOX (test mode) values. Swap for live values when you launch.
+PRICE_ID = "price_1UoX5fDRZbUSTSXGxpvmpofs"
+PORTAL_CONFIG = "bpc_1UoXEiDRZbUSTSXGkoK99NAN"
+SITE_URL = "https://unanswered0001-cmyk.github.io/rankcut/"
+ALLOWED_ORIGINS = "https://unanswered0001-cmyk.github.io"
+TRIAL_DAYS = "7"
+
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler secret put STRIPE_SECRET_KEY
+#   npx wrangler secret put CODE_SECRET
