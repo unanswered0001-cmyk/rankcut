@@ -41,6 +41,11 @@ label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--bg)}
 .drop.over{border-color:var(--red);background:light-dark(#fff3f2,#2a1514)}
 .drop b{display:block;font-size:18px}
+.link{margin-top:14px}
+.link .row input{flex:1 1 220px;width:auto}
+.link p{margin:6px 0 0}
+.link p.err{color:var(--red)}
+input[type=url]{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .drop small{color:var(--mute);font-size:14px}
 #list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 #list li{display:grid;grid-template-columns:auto 44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:2px solid transparent;border-radius:12px;padding:8px;cursor:pointer}
@@ -114,6 +119,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
         <small>Drag videos here or tap to choose. MP4, MOV or WebM.</small>
         <input type="file" id="file" accept="video/*" multiple hidden>
       </div>
+      <form class="link" id="linkf" novalidate>
+        <label for="url">Or add a video by link</label>
+        <div class="row" style="margin:0">
+          <input type="url" id="url" inputmode="url" autocomplete="off" placeholder="https://example.com/clip.mp4">
+          <button type="submit" id="addurl">Add link</button>
+        </div>
+        <p class="note" id="urlmsg">Paste a link that ends in a video file, like .mp4 or .webm. Dropbox share links work too.</p>
+      </form>
       <ul id="list" aria-label="Ranked clips"></ul>
       <div class="sum" id="sum" hidden><span>Top of the list is #1. Use the arrows to re-rank.</span><span id="total"></span></div>
     </div>
@@ -205,6 +218,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <details><summary>Is it really free?</summary><p>Yes. There's no account, no watermark and no paid tier.</p></details>
   <details><summary>Which browser should I use?</summary><p>Chrome, Edge or Safari on a computer or phone. They save MP4, which Shorts, Reels and TikTok all accept. Firefox saves WebM, which some apps (Instagram among them) won't take.</p></details>
   <details><summary>Why does making the video take as long as the video?</summary><p>Your browser plays every trimmed clip once while it records the finished video, so a 45-second ranking takes about 45 seconds. Keep this tab open and on screen until it's done.</p></details>
+  <details><summary>Can I add a YouTube, TikTok or Instagram link?</summary><p>No. Those sites don't let other websites pull videos out of their pages. Save the clip to your device first (only if you have the right to use it), then add the file. Links straight to a video file, like one ending in .mp4, and Dropbox share links do work, as long as the site hosting the file allows it.</p></details>
   <details><summary>Some of my clips won't load</summary><p>Your browser has to be able to play a file before RankCut can use it. iPhone HEVC videos may not open in Chrome on Windows; try Safari or export the clip as standard MP4 (H.264) first.</p></details>
   <details><summary>Do I need the rights to the clips?</summary><p>Yes. Only use footage you own or have permission to use. Platforms can remove videos that break copyright rules.</p></details>
 </div></section>
@@ -476,6 +490,59 @@ $('#file').addEventListener('change', e => { add([...e.target.files]); e.target.
 for (const ev of ['dragenter', 'dragover']) $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.add('over'); });
 for (const ev of ['dragleave', 'drop']) $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.remove('over'); });
 $('#drop').addEventListener('drop', e => add([...e.dataTransfer.files]));
+
+/* ---------- add by link ---------- */
+const SOCIAL = /(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|twitch\.tv|reddit\.com|redd\.it|vimeo\.com|snapchat\.com|threads\.net|drive\.google\.com|kick\.com)$/i;
+function umsg(s, err) { const m = $('#urlmsg'); m.textContent = s; m.classList.toggle('err', !!err); }
+function directUrl(u) {
+  if (/(^|\.)dropbox\.com$/i.test(u.hostname)) {
+    u = new URL(u.href); u.hostname = 'dl.dropboxusercontent.com'; u.searchParams.delete('dl');
+  }
+  return u;
+}
+let fetching = false;
+$('#linkf').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (fetching || seq) return;
+  const raw = $('#url').value.trim();
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (err) { u = null; }
+  if (!raw || /\s/.test(raw) || !u || !/^https?:$/.test(u.protocol) || !/\.|^localhost$/.test(u.hostname)) { umsg('Paste a full link, starting with https://', true); return; }
+  if (SOCIAL.test(u.hostname)) { umsg("Links to " + u.hostname.replace(/^www\./, '') + " pages can't be used: that site doesn't let other websites pull its videos. Save the clip to your device, then add the file.", true); return; }
+  u = directUrl(u);
+  audio();
+  fetching = true; $('#addurl').disabled = true;
+  umsg('Downloading…');
+  try {
+    const r = await fetch(u.href, { mode: 'cors' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    const type = (r.headers.get('content-type') || '').split(';')[0].trim();
+    if (type && !/^video\/|^application\/octet-stream$/i.test(type)) throw new Error('notvideo');
+    const total = +r.headers.get('content-length') || 0;
+    const parts = []; let got = 0;
+    if (r.body && r.body.getReader) {
+      const rd = r.body.getReader();
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        parts.push(value); got += value.length;
+        umsg('Downloading… ' + (got / 1048576).toFixed(1) + ' MB' + (total ? ' of ' + (total / 1048576).toFixed(1) + ' MB' : ''));
+      }
+    } else { const b = await r.blob(); parts.push(b); }
+    let name = decodeURIComponent(u.pathname.split('/').pop() || '') || 'clip';
+    if (!/\.(mp4|mov|m4v|webm|mkv)$/i.test(name)) name += type === 'video/webm' ? '.webm' : '.mp4';
+    const f = new File(parts, name, { type: type && type !== 'application/octet-stream' ? type : (/\.webm$/i.test(name) ? 'video/webm' : 'video/mp4') });
+    const before = clips.length;
+    await add([f]);
+    if (clips.length > before) { $('#url').value = ''; umsg('Added ' + name + '.'); }
+    else umsg("That file downloaded but your browser can't play it. Try a standard MP4.", true);
+  } catch (err) {
+    umsg(err.message === 'notvideo'
+      ? "That link opens a web page, not a video file. Use a link that goes straight to the video, or save the clip and add the file."
+      : /^http /.test(err.message)
+        ? "That link didn't work (error " + err.message.slice(5) + "). Check it opens the video in a new tab."
+        : "The site hosting that video doesn't let other websites load it. Download the clip, then add the file.", true);
+  } finally { fetching = false; $('#addurl').disabled = false; }
+});
 
 $('#list').addEventListener('click', e => {
   if (seq) return;
