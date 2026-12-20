@@ -38,6 +38,10 @@ export default {
       return reply({ error: 'Not found' }, 404);
     } catch (e) {
       if (e instanceof UserError) return reply({ error: e.message, code: e.code }, e.status);
+      // A code for a customer Stripe doesn't know (e.g. an old test-mode code) is invalid.
+      if (e && e.stripe && e.stripe.code === 'resource_missing' && /^\/(status|portal)$/.test(new URL(req.url).pathname)) {
+        return reply({ error: "That access code isn't valid.", code: 'bad_code' }, 401);
+      }
       console.error('RankCut API error:', String(e && e.message), e && e.stripe ? JSON.stringify({ type: e.stripe.type, code: e.stripe.code, param: e.stripe.param }) : '');
       return reply({ error: 'Something went wrong. Please try again.' }, 500);
     }
