@@ -79,6 +79,17 @@ input[type=url]{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px
 .note{font-size:14px;color:var(--mute)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
 .steps div{background:var(--panel);border-radius:16px;padding:20px}
+.finder{margin-top:24px;padding:20px;border-radius:16px;background:var(--bg);border:1px solid var(--line);display:grid;gap:12px}
+.finder label{font-size:17px}
+.finder input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;color:inherit}
+.finder input:focus{outline:none;border-color:var(--red)}
+.finder-btns{display:flex;flex-wrap:wrap;gap:8px}
+.finder-btns button{font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px;border:0;background:var(--c);color:#fff;cursor:pointer}
+.finder-btns button:hover{filter:brightness(1.1)}
+.finder-btns small{font-weight:500;opacity:.85;margin-left:2px}
+.finder-note{margin:0;font-size:14px;color:var(--mute);max-width:none}
+.finder-note.warn{color:var(--red)}
+.guide-lead{margin:28px 0 0;font-size:17px;max-width:none}
 .guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:24px}
 .guide article{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:20px}
 .guide h3{font-size:22px;display:flex;align-items:center;gap:10px}
@@ -133,7 +144,7 @@ dialog form button{width:100%}
     RankCut
   </a>
   <a href="#how" class="hide-s">How it works</a>
-  <a href="#clips" class="hide-s">Get clips</a>
+  <a href="#clips" class="hide-s">Find clips</a>
   <a href="#pricing">Pricing</a>
   <button id="acct" class="go acct" type="button">Start free trial</button>
 </nav>
@@ -158,7 +169,7 @@ dialog form button{width:100%}
           <button type="submit" id="addurl">Add link</button>
         </div>
         <p class="note" id="urlmsg">Paste a link that ends in a video file, like .mp4 or .webm. Dropbox share links work too.</p>
-        <p class="note">Have a YouTube, TikTok or Instagram video? <a href="#clips">Here's how to get the file.</a></p>
+        <p class="note">Have a YouTube, TikTok or Instagram video? <a href="#clips">Search for clips and see how to save them.</a></p>
       </form>
       <ul id="list" aria-label="Ranked clips"></ul>
       <div class="sum" id="sum" hidden><span>Top of the list is #1. Use the arrows to re-rank.</span><span id="total"></span></div>
@@ -239,64 +250,86 @@ dialog form button{width:100%}
 </div></section>
 
 <section class="band" id="clips"><div class="wrap">
-  <h2>How to get your clips</h2>
-  <p>RankCut works with video files on your phone or computer. YouTube, TikTok and Instagram links can't be pasted in directly, because those sites don't let other websites pull out their videos. Here's how to get the file instead.</p>
+  <h2>Find and get your clips</h2>
+  <p>RankCut needs the video <b>file</b>, saved on your phone or computer. You can't paste a YouTube, TikTok or Instagram link. Those sites block it. Search for clips below, save them with the steps, then add them to RankCut.</p>
+
+  <form class="finder" id="finder">
+    <label for="fq"><b>1. Search for clips</b></label>
+    <div class="finder-row">
+      <input id="fq" type="search" placeholder="e.g. best football goals, scariest roller coasters" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="finder-btns" role="group" aria-label="Search on">
+      <button type="submit" data-site="youtube" style="--c:#ff0033">YouTube</button>
+      <button type="submit" data-site="tiktok" style="--c:#121212">TikTok</button>
+      <button type="submit" data-site="instagram" style="--c:#e1306c">Instagram</button>
+      <button type="submit" data-site="pexels" style="--c:#05a081">Pexels <small>free</small></button>
+      <button type="submit" data-site="pixabay" style="--c:#2ec66d">Pixabay <small>free</small></button>
+    </div>
+    <p class="finder-note" id="fnote">Results open in a new tab, so your RankCut project stays open here. Pexels and Pixabay clips are free to use.</p>
+  </form>
+
+  <p class="guide-lead"><b>2. Save the clip</b> using the steps for where it's from:</p>
   <div class="guide">
     <article>
-      <h3><i style="background:#ff0033"></i>Your own YouTube videos</h3>
+      <h3><i style="background:#ff0033"></i>YouTube (your own videos)</h3>
       <ol>
-        <li>On a computer, go to studio.youtube.com.</li>
-        <li>Click <b>Content</b> in the left menu.</li>
-        <li>Hover over the video, click <b>⋮</b> (Options), then <b>Download</b>.</li>
+        <li>On a computer, open <b>studio.youtube.com</b>.</li>
+        <li>Click <b>Content</b> on the left.</li>
+        <li>Point at your video and click <b>⋮</b>.</li>
+        <li>Click <b>Download</b>.</li>
       </ol>
-      <p>Works for videos on your own channel.</p>
+      <p>Not your video? Use screen recording, with the creator's permission.</p>
     </article>
     <article>
       <h3><i style="background:#25f4ee"></i>TikTok</h3>
       <ol>
-        <li>Open the video and tap <b>Share</b> (the arrow).</li>
+        <li>Open the video in the TikTok app.</li>
+        <li>Tap <b>Share</b> (the arrow on the right).</li>
         <li>Tap <b>Save video</b>.</li>
-        <li>It goes to your phone's camera roll, ready to add here.</li>
       </ol>
-      <p>Only shows up when the creator allows downloads. Your own videos can always be saved.</p>
+      <p>No "Save video" button? The creator turned it off. Use screen recording, with their permission.</p>
     </article>
     <article>
-      <h3><i style="background:#e1306c"></i>Your own Instagram Reels</h3>
+      <h3><i style="background:#e1306c"></i>Instagram (your own Reels)</h3>
       <ol>
-        <li>Open your Reel.</li>
-        <li>Tap <b>⋯</b> (More).</li>
-        <li>Tap <b>Download</b> or <b>Save to camera roll</b>. The wording varies by app version.</li>
+        <li>Open your Reel in the Instagram app.</li>
+        <li>Tap <b>⋯</b> (three dots).</li>
+        <li>Tap <b>Download</b> (or <b>Save to camera roll</b>).</li>
       </ol>
+      <p>Not your Reel? Use screen recording, with the creator's permission.</p>
+    </article>
+    <article>
+      <h3><i style="background:#05a081"></i>Pexels or Pixabay (free)</h3>
+      <ol>
+        <li>Click the clip you want.</li>
+        <li>Click <b>Free download</b> (Pexels) or <b>Download</b> (Pixabay).</li>
+        <li>Pick a size. <b>Full HD</b> is best.</li>
+      </ol>
+      <p>Free to use. No permission needed.</p>
     </article>
     <article>
       <h3><i style="background:#121212"></i>Screen recording</h3>
       <ol>
-        <li><b>iPhone:</b> Control Center, then the Screen Recording button.</li>
-        <li><b>Android:</b> swipe down twice, then <b>Screen record</b>.</li>
-        <li><b>Mac:</b> press Cmd + Shift + 5.</li>
-        <li><b>Windows:</b> Snipping Tool, then switch to <b>Record</b>.</li>
+        <li><b>iPhone:</b> swipe down from the top right, tap the <b>record</b> button (a circle).</li>
+        <li><b>Android:</b> swipe down twice, tap <b>Screen record</b>.</li>
+        <li><b>Mac:</b> press <b>Cmd + Shift + 5</b>, click <b>Record</b>.</li>
+        <li><b>Windows:</b> press <b>Win + Shift + R</b>, drag a box, click <b>Start</b>.</li>
       </ol>
-      <p>Trim off the start and end in RankCut afterwards.</p>
+      <p>Play the clip, stop recording, then trim the ends in RankCut.</p>
     </article>
     <article>
-      <h3><i style="background:#ffd60a"></i>Free stock footage</h3>
+      <h3><i style="background:#c07a3a"></i>Someone else's clip</h3>
       <ol>
-        <li>Sites like Pexels and Pixabay offer free video clips.</li>
-        <li>Download the clip, or copy its direct .mp4 link.</li>
-        <li>Add the file, or paste the link into "Add a video by link".</li>
+        <li>Message the creator and ask to use it.</li>
+        <li>Offer to credit them in your caption.</li>
+        <li>Screenshot their "yes" and keep it.</li>
       </ol>
-      <p>Check each site's licence for what's allowed.</p>
-    </article>
-    <article>
-      <h3><i style="background:#c07a3a"></i>Clips from other creators</h3>
-      <ol>
-        <li>Ask the creator for permission, or for the original file.</li>
-        <li>Many will say yes if you credit them in your caption.</li>
-        <li>Keep their reply in case the platform asks later.</li>
-      </ol>
+      <p>Platforms can ask for proof if your video gets flagged.</p>
     </article>
   </div>
-  <p class="rights"><b>Only use clips you have the right to use.</b> Shorts, Reels and TikTok can take down videos or strike accounts over copyright, even in ranking and compilation videos.</p>
+
+  <p class="guide-lead"><b>3. Add it to RankCut.</b> Scroll up to <a href="#top">Add your clips</a> and drop in the file, or tap to pick it from your camera roll.</p>
+  <p class="rights"><b>Only use clips you have the right to use.</b> YouTube, Instagram and TikTok can remove videos or strike accounts over copyright, even in ranking videos.</p>
 </div></section>
 
 <section class="band dark"><div class="wrap priv">
@@ -658,7 +691,7 @@ $('#linkf').addEventListener('submit', async e => {
   let u;
   try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (err) { u = null; }
   if (!raw || /\s/.test(raw) || !u || !/^https?:$/.test(u.protocol) || !/\.|^localhost$/.test(u.hostname)) { umsg('Paste a full link, starting with https://', true); return; }
-  if (SOCIAL.test(u.hostname)) { umsg("Links to " + u.hostname.replace(/^www\./, '') + " pages can't be used: that site doesn't let other websites pull its videos. Save the clip to your device, then add the file. See \"How to get your clips\" below.", true); return; }
+  if (SOCIAL.test(u.hostname)) { umsg("Links to " + u.hostname.replace(/^www\./, '') + " pages can't be used: that site doesn't let other websites pull its videos. Save the clip to your device, then add the file. See \"Find and get your clips\" below.", true); return; }
   u = directUrl(u);
   audio();
   fetching = true; $('#addurl').disabled = true;
@@ -927,6 +960,27 @@ claimFromUrl().then(claimed => { if (!claimed) refresh(); });
 render();
 (document.fonts ? document.fonts.load('100px Anton') : Promise.resolve()).catch(() => {}).finally(() => requestAnimationFrame(frame));
 }
+
+// Clip finder: opens a search on another site in a new tab.
+(function(){
+  const SITES = {
+    youtube: q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q),
+    tiktok: q => 'https://www.tiktok.com/search?q=' + encodeURIComponent(q),
+    instagram: q => 'https://www.instagram.com/explore/search/keyword/?q=' + encodeURIComponent(q),
+    pexels: q => 'https://www.pexels.com/search/videos/' + encodeURIComponent(q) + '/',
+    pixabay: q => 'https://pixabay.com/videos/search/' + encodeURIComponent(q) + '/'
+  };
+  const f = document.getElementById('finder'), q = document.getElementById('fq'), note = document.getElementById('fnote');
+  const base = note.textContent;
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const btn = e.submitter && e.submitter.dataset.site ? e.submitter : f.querySelector('[data-site]');
+    const text = q.value.trim();
+    if (!text) { note.textContent = 'Type what you want to find first.'; note.classList.add('warn'); q.focus(); return; }
+    note.textContent = base; note.classList.remove('warn');
+    window.open(SITES[btn.dataset.site](text), '_blank', 'noopener');
+  });
+})();
 </script>
 </body>
 </html>
