@@ -70,5 +70,4 @@ subscription in the Stripe dashboard (sandbox), then try **Manage subscription â
    customer portal configuration. Claude can do this through the Stripe connector.
 3. In Cloudflare, replace `PRICE_ID`, `PORTAL_CONFIG` and `STRIPE_SECRET_KEY`
    (now `sk_live_...`) with the live values.
-4. Fill in the highlighted blanks in `terms.html` and `privacy.html`: your name or
-   business name, support email, country or state, and date.
+4. Done: Terms and Privacy are filled in (AIIV, unanswered0001@gmail.com, Idaho).
