@@ -4,7 +4,9 @@
 //   STRIPE_SECRET_KEY  your Stripe secret key (sk_test_... or sk_live_...)
 //   CODE_SECRET        any long random string; signs customers' access codes
 // Variables (in wrangler.toml):
-//   PRICE_ID           the Stripe price for the monthly plan
+//   PRICE_ID           the Stripe price for the Creator plan ($8, 7-day trial, limited videos)
+//   STUDIO_PRICE_ID    the Stripe price for the Studio plan ($25, unlimited, background music)
+//   VIDEO_LIMIT        videos per billing period on Creator (default 20)
 //   PORTAL_CONFIG      the Stripe customer portal configuration (optional)
 //   SITE_URL           where the site lives, e.g. https://you.github.io/rankcut/
 //   ALLOWED_ORIGINS    comma-separated origins allowed to call this API
@@ -35,11 +37,12 @@ export default {
       if (path === '/claim') return reply(await claim(env, body));
       if (path === '/status') return reply(await status(env, body));
       if (path === '/portal') return reply(await portal(env, body));
+      if (path === '/export') return reply(await useVideo(env, body));
       return reply({ error: 'Not found' }, 404);
     } catch (e) {
       if (e instanceof UserError) return reply({ error: e.message, code: e.code }, e.status);
       // A code for a customer Stripe doesn't know (e.g. an old test-mode code) is invalid.
-      if (e && e.stripe && e.stripe.code === 'resource_missing' && /^\/(status|portal)$/.test(new URL(req.url).pathname)) {
+      if (e && e.stripe && e.stripe.code === 'resource_missing' && /^\/(status|portal|export)$/.test(new URL(req.url).pathname)) {
         return reply({ error: "That access code isn't valid.", code: 'bad_code' }, 401);
       }
       console.error('RankCut API error:', String(e && e.message), e && e.stripe ? JSON.stringify({ type: e.stripe.type, code: e.stripe.code, param: e.stripe.param }) : '');
@@ -104,26 +107,44 @@ async function readCode(env, code) {
 }
 
 /* ---------- subscription state ---------- */
-function summary(sub) {
+const prices = env => [env.PRICE_ID, env.STUDIO_PRICE_ID].filter(Boolean);
+const itemOf = (env, sub) => (sub.items && sub.items.data || []).find(i => i.price && prices(env).includes(i.price.id)) || null;
+const planOf = (env, sub) => { const i = itemOf(env, sub); return i && i.price.id === env.STUDIO_PRICE_ID ? 'studio' : 'creator'; };
+const limitOf = env => parseInt(env.VIDEO_LIMIT || '20', 10);
+function usage(env, sub) {
+  // Creator videos are counted per billing period, stored on the subscription itself.
+  const item = itemOf(env, sub) || {};
+  const period = String(item.current_period_start || sub.current_period_start || 0);
+  const m = sub.metadata || {};
+  return { period, used: m.rc_period === period ? parseInt(m.rc_used || '0', 10) || 0 : 0 };
+}
+function summary(env, sub) {
   if (!sub) return { active: false, status: 'none' };
-  const item = sub.items && sub.items.data && sub.items.data[0];
-  return {
+  const item = itemOf(env, sub);
+  const plan = planOf(env, sub);
+  const out = {
     active: ACTIVE.includes(sub.status),
     status: sub.status,
+    plan,
     trial_end: sub.trial_end || null,
     period_end: sub.current_period_end || (item && item.current_period_end) || null,
     cancel_at_period_end: !!sub.cancel_at_period_end,
-    cancel_at: sub.cancel_at || null
+    cancel_at: sub.cancel_at || null,
+    limit: plan === 'studio' ? null : limitOf(env)
   };
+  if (plan !== 'studio') out.used = usage(env, sub).used;
+  return out;
 }
 async function bestSub(env, cus) {
-  const list = await stripe(env, 'GET', '/subscriptions', { customer: cus, status: 'all', limit: 20, price: env.PRICE_ID });
-  const subs = list.data || [];
+  const list = await stripe(env, 'GET', '/subscriptions', { customer: cus, status: 'all', limit: 30 });
+  const subs = (list.data || []).filter(s => itemOf(env, s));
   return subs.find(s => ACTIVE.includes(s.status)) || subs[0] || null;
 }
 
 /* ---------- endpoints ---------- */
-async function checkout(env, { email }) {
+async function checkout(env, { email, plan }) {
+  plan = plan === 'studio' ? 'studio' : 'creator';
+  if (plan === 'studio' && !env.STUDIO_PRICE_ID) throw new UserError('Studio is not available yet.');
   email = String(email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new UserError('Enter a valid email address.');
 
@@ -140,10 +161,10 @@ async function checkout(env, { email }) {
   }
 
   const site = env.SITE_URL;
-  const days = parseInt(env.TRIAL_DAYS || '7', 10);
+  const days = plan === 'creator' ? parseInt(env.TRIAL_DAYS || '7', 10) : 0;
   const session = await stripe(env, 'POST', '/checkout/sessions', {
     mode: 'subscription',
-    line_items: [{ price: env.PRICE_ID, quantity: 1 }],
+    line_items: [{ price: plan === 'studio' ? env.STUDIO_PRICE_ID : env.PRICE_ID, quantity: 1 }],
     customer: customer || undefined,
     customer_email: customer ? undefined : email,
     success_url: site + (site.includes('?') ? '&' : '?') + 'session_id={CHECKOUT_SESSION_ID}',
@@ -152,7 +173,7 @@ async function checkout(env, { email }) {
     payment_method_collection: 'always',
     subscription_data: hadSub || !days ? undefined : { trial_period_days: days }
   });
-  return { url: session.url, trial: !hadSub && days > 0 };
+  return { url: session.url, plan, trial: !hadSub && days > 0 };
 }
 
 async function claim(env, { session_id }) {
@@ -162,18 +183,52 @@ async function claim(env, { session_id }) {
     throw new UserError("That checkout isn't finished yet.", 400, 'incomplete');
   }
   const sub = typeof s.subscription === 'object' ? s.subscription : await stripe(env, 'GET', '/subscriptions/' + s.subscription);
-  const priceOk = sub.items.data.some(i => i.price && i.price.id === env.PRICE_ID);
+  const priceOk = !!itemOf(env, sub);
   if (!priceOk) throw new UserError('That checkout was for a different product.', 400, 'wrong_product');
-  return { code: await makeCode(env, s.customer), email: s.customer_details && s.customer_details.email, ...summary(sub) };
+  return { code: await makeCode(env, s.customer), email: s.customer_details && s.customer_details.email, ...summary(env, sub) };
 }
 
 async function status(env, { code }) {
   const cus = await readCode(env, code);
-  return summary(await bestSub(env, cus));
+  return summary(env, await bestSub(env, cus));
 }
 
-async function portal(env, { code }) {
+async function useVideo(env, { code }) {
   const cus = await readCode(env, code);
+  const sub = await bestSub(env, cus);
+  if (!sub || !ACTIVE.includes(sub.status)) throw new UserError('Your subscription has ended. Subscribe again to keep making videos.', 402, 'inactive');
+  if (planOf(env, sub) === 'studio') return summary(env, sub);
+  const limit = limitOf(env);
+  const u = usage(env, sub);
+  if (u.used >= limit) {
+    throw new UserError("You've made all " + limit + ' videos for this month on Creator. Upgrade to Studio for unlimited videos.', 402, 'limit');
+  }
+  const updated = await stripe(env, 'POST', '/subscriptions/' + sub.id, { metadata: { rc_period: u.period, rc_used: String(u.used + 1) } });
+  return summary(env, updated);
+}
+
+async function portal(env, { code, upgrade }) {
+  const cus = await readCode(env, code);
+  if (upgrade && env.STUDIO_PRICE_ID) {
+    // Straight to the "confirm upgrade to Studio" screen.
+    const sub = await bestSub(env, cus);
+    const item = sub && ACTIVE.includes(sub.status) && planOf(env, sub) === 'creator' && itemOf(env, sub);
+    if (item) {
+      try {
+        const p = await stripe(env, 'POST', '/billing_portal/sessions', {
+          customer: cus,
+          return_url: env.SITE_URL,
+          configuration: env.PORTAL_CONFIG || undefined,
+          flow_data: {
+            type: 'subscription_update_confirm',
+            subscription_update_confirm: { subscription: sub.id, items: [{ id: item.id, price: env.STUDIO_PRICE_ID, quantity: 1 }] },
+            after_completion: { type: 'redirect', redirect: { return_url: env.SITE_URL + (env.SITE_URL.includes('?') ? '&' : '?') + 'upgraded=1' } }
+          }
+        });
+        return { url: p.url };
+      } catch (e) { console.error('Upgrade flow failed, opening the normal portal:', String(e && e.message)); }
+    }
+  }
   const p = await stripe(env, 'POST', '/billing_portal/sessions', {
     customer: cus,
     return_url: env.SITE_URL,

@@ -6,7 +6,7 @@ Upload clips, trim each one, put them in rank order and export one vertical
 1080×1920 countdown video with a title, an on-screen ranking list and captions.
 
 Everything runs in the browser: videos are never uploaded anywhere. No watermark.
-7-day free trial, then $8 a month (Stripe). See [SETUP.md](SETUP.md) to switch on
+Two plans (Stripe): Creator $8/month with a 7-day free trial and 20 videos a month, and Studio $25/month with unlimited videos and background music. See [SETUP.md](SETUP.md) to switch on
 subscriptions.
 
 - Chrome, Edge and Safari export MP4. Firefox exports WebM.

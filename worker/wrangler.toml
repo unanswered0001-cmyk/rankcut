@@ -5,7 +5,10 @@ compatibility_date = "2026-11-01"
 [vars]
 # Stripe LIVE values (account AIIV).
 # Sandbox values, for testing: PRICE_ID price_1UoX5fDRZbUSTSXGxpvmpofs, PORTAL_CONFIG bpc_1UoXEiDRZbUSTSXGkoK99NAN
+# Creator ($8, 7-day trial, 20 videos a month) and Studio ($25, unlimited + music)
 PRICE_ID = "price_1UoYtrDwHsixdUg3JMZJXfZI"
+STUDIO_PRICE_ID = "price_1UoctcDwHsixdUg3HK7mc7Ut"
+VIDEO_LIMIT = "20"
 PORTAL_CONFIG = "bpc_1UoYtyDwHsixdUg30llbAs5a"
 SITE_URL = "https://unanswered0001-cmyk.github.io/rankcut/"
 ALLOWED_ORIGINS = "https://unanswered0001-cmyk.github.io"

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RankCut</title>
-<meta name="description" content="Ranking video maker for Shorts, Reels and TikTok. Upload your clips, trim them, put them in order and export one vertical countdown video. Runs in your browser, no watermark. 7-day free trial, then $8 a month.">
+<meta name="description" content="Ranking video maker for Shorts, Reels and TikTok. Upload your clips, trim them, put them in order and export one vertical countdown video. Runs in your browser, no watermark. Creator plan $8 a month with a 7-day free trial, or Studio $25 a month for unlimited videos and background music.">
 <meta name="rankcut-api" content="https://rankcut-api.unanswered0001.workers.dev">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,7 +123,27 @@ details p{margin:10px 0 0;color:var(--mute)}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 nav .acct{min-height:40px;padding:0 14px;font-size:15px}
-.price{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.emailrow{max-width:420px;margin:20px 0 0}
+.emailrow input{font:16px Inter,system-ui,sans-serif;min-height:48px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:18px 0 10px}
+.plan{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:12px}
+.plan.best{border:2px solid var(--ink)}
+.plan h3{margin:0;font-size:26px}
+.plan .feat{margin:4px 0 6px;flex:1;align-content:start}
+.plan .note{margin:0}
+.badge{position:absolute;top:-12px;right:20px;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
+#buymsg{margin:0}
+.have{max-width:560px;margin-top:20px}
+.plantag{display:inline-block;margin:0;font-weight:700;font-size:14px;padding:4px 10px;border-radius:999px;background:var(--panel)}
+.ubar{height:10px;border-radius:999px;background:var(--panel);overflow:hidden;margin:12px 0 6px}
+.ubar i{display:block;height:100%;width:0;background:var(--red);border-radius:inherit}
+#upArea{margin-top:14px;display:grid;gap:6px}
+#upArea[hidden]{display:none}
+.music{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mhead{display:flex;align-items:center;gap:10px}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg)}
+.music .note{margin:6px 0 0}
+#mname{flex:1 1 140px;overflow-wrap:anywhere}
 .feat{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
 .feat li{display:flex;gap:10px;align-items:baseline;font-weight:600}
 .feat li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);transform:translateY(-1px)}
@@ -134,7 +154,9 @@ nav .acct{min-height:40px;padding:0 14px;font-size:15px}
 .card input[type=email],.card input[type=text]{font:16px Inter,system-ui,sans-serif;min-height:44px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .card .note{margin:0}
 .card .err,.err{color:var(--red)}
-.restore{border:0;padding:14px 0 0}
+.restore{border:0;padding:14px 0 0;max-width:420px}
+.restore form{display:grid;gap:10px;margin-top:10px}
+.restore input{font:16px Inter,system-ui,sans-serif;min-height:44px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .restore summary{font-size:15px}
 .codebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--panel);border-radius:10px;padding:8px 8px 8px 14px;margin:10px 0}
 .codebox code{flex:1 1 200px;font:600 15px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
@@ -245,6 +267,17 @@ dialog form button{width:100%}
         <label><input type="checkbox" id="tbar"> Title on white bar</label>
       </div>
       <div class="row"><label for="accent" style="margin:0">Highlight colour</label><input type="color" id="accent" value="#ffd60a" style="width:56px;height:40px;border:0;background:none;padding:0"></div>
+      <div class="music" id="musicBox">
+        <div class="mhead"><b>Background music</b><span class="pill">Studio</span></div>
+        <p class="note">Plays under your whole video. Clip sound is turned down so both can be heard.</p>
+        <div class="row"><button type="button" id="mpick">Choose music</button><span id="mname" class="note"></span><button type="button" id="mclear" hidden>Remove</button></div>
+        <input type="file" id="mfile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" hidden>
+        <div class="grid2" id="mctl" hidden>
+          <div><label for="mvol">Music volume <span id="mvolv" class="note"></span></label><input type="range" id="mvol" min="0" max="100" value="60"></div>
+          <div><label for="cvol">Clip sound <span id="cvolv" class="note"></span></label><input type="range" id="cvol" min="0" max="100" value="40"></div>
+        </div>
+        <p class="note" id="mlock"></p>
+      </div>
     </div>
   </div>
 
@@ -374,55 +407,81 @@ dialog form button{width:100%}
   </div>
 </div></section>
 
-<section class="band" id="pricing"><div class="wrap price">
-  <div>
-    <h2>One plan with everything in it</h2>
-    <p>Try RankCut free for 7 days. After that it's $8 a month. Cancel before the trial ends and you pay nothing.</p>
-    <ul class="feat">
-      <li>Unlimited videos</li>
-      <li>1080 × 1920 export with sound</li>
-      <li>No watermark</li>
-      <li>Titles, ranking list and captions</li>
-      <li>Your clips never leave your device</li>
-    </ul>
-  </div>
-  <div class="card">
-    <div id="buyArea">
-      <div class="amt">$8<small>a month</small></div>
-      <p class="note" style="margin:10px 0 14px">7 days free, then $8 every month. Card needed to start; you won't be charged until the trial ends.</p>
-      <form id="buyf" novalidate>
-        <label for="email">Email</label>
+<section class="band" id="pricing"><div class="wrap">
+  <h2>Pick your plan</h2>
+  <p>Try Creator free for 7 days, or go straight to Studio for unlimited videos and background music. Cancel any time.</p>
+  <div id="buyArea">
+    <form id="buyf" novalidate>
+      <div class="emailrow">
+        <label for="email">Your email</label>
         <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
-        <button class="go" type="submit" id="buy">Start 7-day free trial</button>
-        <p class="note" id="buymsg">Secure checkout by Stripe.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Creator</h3>
+          <div class="amt">$8<small>a month</small></div>
+          <ul class="feat">
+            <li>20 videos a month</li>
+            <li>7-day free trial</li>
+            <li>1080 × 1920 export with sound</li>
+            <li>No watermark</li>
+            <li>Titles, ranking list and captions</li>
+          </ul>
+          <button class="go" type="submit" data-plan="creator" id="buy">Start 7-day free trial</button>
+          <p class="note" id="buyc">7 days free, then $8 a month. Card needed to start; you won't be charged until the trial ends.</p>
+        </div>
+        <div class="plan best">
+          <span class="badge">Unlimited</span>
+          <h3>Studio</h3>
+          <div class="amt">$25<small>a month</small></div>
+          <ul class="feat">
+            <li>Unlimited videos</li>
+            <li>Background music under your videos</li>
+            <li>Everything in Creator</li>
+          </ul>
+          <button class="go" type="submit" data-plan="studio" id="buyS">Get Studio</button>
+          <p class="note">$25 a month, starting today. No free trial.</p>
+        </div>
+      </div>
+      <p class="note" id="buymsg">Secure checkout by Stripe. Your clips never leave your device.</p>
+    </form>
+    <details class="restore" id="restore">
+      <summary>Already subscribed? Enter your access code</summary>
+      <form id="codef" novalidate>
+        <label for="code" class="note" style="font-weight:600">Access code</label>
+        <input type="text" id="code" autocomplete="off" spellcheck="false" placeholder="RC-…">
+        <button type="submit" id="codebtn">Unlock this device</button>
+        <p class="note" id="codemsg"></p>
       </form>
-      <details class="restore" id="restore">
-        <summary>Already subscribed? Enter your access code</summary>
-        <form id="codef" novalidate>
-          <label for="code" class="note" style="font-weight:600">Access code</label>
-          <input type="text" id="code" autocomplete="off" spellcheck="false" placeholder="RC-…">
-          <button type="submit" id="codebtn">Unlock this device</button>
-          <p class="note" id="codemsg"></p>
-        </form>
-      </details>
+    </details>
+  </div>
+  <div class="card have" id="haveArea" hidden>
+    <p class="plantag" id="planTag"></p>
+    <p class="stat" id="stat"></p>
+    <p class="note" id="stat2"></p>
+    <div id="usage" hidden>
+      <div class="ubar" aria-hidden="true"><i id="ufill"></i></div>
+      <p class="note" id="utext"></p>
     </div>
-    <div id="haveArea" hidden>
-      <div class="amt">$8<small>a month</small></div>
-      <p class="stat" id="stat"></p>
-      <p class="note" id="stat2"></p>
-      <label style="margin-top:14px">Your access code</label>
-      <div class="codebox"><code id="mycode"></code><button type="button" id="copy">Copy</button></div>
-      <p class="note">Enter this code on any other device to use your subscription there. Keep it private.</p>
-      <div class="row"><button class="go" type="button" id="manage">Manage subscription</button><button type="button" id="signout">Remove from this device</button></div>
-      <p class="note" id="managemsg"></p>
+    <div id="upArea" hidden>
+      <button class="go" type="button" id="upgrade">Upgrade to Studio: $25 a month</button>
+      <p class="note">Unlimited videos and background music. Starts right away; Stripe shows the exact charge before you confirm.</p>
     </div>
+    <label style="margin-top:14px">Your access code</label>
+    <div class="codebox"><code id="mycode"></code><button type="button" id="copy">Copy</button></div>
+    <p class="note">Enter this code on any other device to use your subscription there. Keep it private.</p>
+    <div class="row"><button type="button" id="manage">Manage subscription</button><button type="button" id="signout">Remove from this device</button></div>
+    <p class="note" id="managemsg"></p>
   </div>
 </div></section>
 
 <section class="band" id="faq"><div class="wrap" style="max-width:820px">
   <h2>Questions</h2>
-  <details><summary>How does the free trial work?</summary><p>Enter your email and card to start. You get 7 days of full access. If you don't cancel before the trial ends, your card is charged $8, then $8 every month. Each email gets one trial.</p></details>
-  <details><summary>What can I do without subscribing?</summary><p>Everything except saving the finished video: add clips, trim them, rank them and preview the whole thing.</p></details>
+  <details><summary>What's the difference between Creator and Studio?</summary><p>Creator is $8 a month and lets you make 20 videos a month. Studio is $25 a month and gives you unlimited videos plus background music under your videos. Everything else is the same on both.</p></details>
+  <details><summary>How does the free trial work?</summary><p>The 7-day free trial is on the Creator plan. Enter your email and card to start. If you don't cancel before the trial ends, your card is charged $8, then $8 every month. Each email gets one trial. Studio has no trial and starts right away.</p></details>
+  <details><summary>What counts as one of my 20 videos?</summary><p>Each time you press Make my video and it finishes, that's one video. Previews, cancelled videos and downloading the same video again don't count. Your count resets each billing month.</p></details>
+  <details><summary>Can I switch plans?</summary><p>Yes. Press Upgrade to Studio in your plan box to upgrade right away. To move back to Creator, use Manage subscription; the change happens at the end of the month you've paid for.</p></details>
+  <details><summary>What can I do without subscribing?</summary><p>Everything except saving the finished video: add clips, trim them, rank them, try background music and preview the whole thing.</p></details>
   <details><summary>How do I cancel?</summary><p>Press Manage subscription at the top of the page and choose Cancel. You keep access until the end of the time you've paid for.</p></details>
   <details><summary>How do I use my subscription on another device?</summary><p>After you subscribe you get an access code. On the other device, go to Pricing, open "Already subscribed?" and enter it. If you lose your code, email <a href="mailto:unanswered0001@gmail.com">unanswered0001@gmail.com</a> from the address you subscribed with.</p></details>
   <details><summary>Which browser should I use?</summary><p>Chrome, Edge or Safari on a computer or phone. They save MP4, which Shorts, Reels and TikTok all accept. Firefox saves WebM, which some apps (Instagram among them) won't take.</p></details>
@@ -455,7 +514,8 @@ const sx = small.getContext('2d');
 const clips = [];
 let sel = -1, seq = null, nextId = 1, dragging = false, outUrl = null, outBlob = null, saver = null;
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { saver = d; }).catch(() => {});
-let actx = null, dest = null;
+let actx = null, dest = null, clipBus = null;
+const music = { el: null, node: null, gain: null, url: null, on: false };
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60); const s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
@@ -475,14 +535,17 @@ function audio() {
   if (!actx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    try { actx = new AC(); dest = actx.createMediaStreamDestination(); } catch (e) { actx = null; return; }
+    try {
+      actx = new AC(); dest = actx.createMediaStreamDestination();
+      clipBus = actx.createGain(); clipBus.connect(actx.destination); clipBus.connect(dest);
+    } catch (e) { actx = null; return; }
     clips.forEach(hook);
   }
   if (actx.state === 'suspended') actx.resume().catch(() => {});
 }
 function hook(c) {
   if (!actx || c.node) return;
-  try { c.node = actx.createMediaElementSource(c.v); c.node.connect(actx.destination); c.node.connect(dest); } catch (e) {}
+  try { c.node = actx.createMediaElementSource(c.v); c.node.connect(clipBus); } catch (e) {}
 }
 
 /* ---------- drawing ---------- */
@@ -590,6 +653,10 @@ function frame() {
   if (seq && seq.wait) {
     const { c, res } = seq.wait;
     if (seq.cancel || c.v.ended || c.v.currentTime >= c.end - 0.02) { seq.wait = null; res(); }
+    else if (seq.music && seq.last === c) {
+      const left = c.end - c.v.currentTime;
+      music.gain.gain.value = musicVol() * Math.max(0, Math.min(1, left / 1.5));
+    }
   } else if (!seq && sel >= 0) {
     const c = clips[sel];
     if (!c.v.paused && c.v.currentTime >= c.end) c.v.currentTime = c.start;
@@ -913,6 +980,9 @@ async function run(record) {
     $('#result').style.display = 'none';
   }
   seq = { i: order[0], shown: new Set(), cancel: false, wait: null, doneT: 0, total: order.reduce((s, i) => s + clipLen(clips[i]), 0) || 1 };
+  seq.music = music.on && music.el && actx ? true : false;
+  seq.last = clips[order[order.length - 1]];
+  if (seq.music) { music.el.currentTime = 0; music.gain.gain.value = musicVol(); clipBus.gain.value = $('#cvol').value / 100; }
   $('#progw').hidden = false; $('#prog').style.width = '0';
   render();
   status(record ? 'Making your video… keep this tab open and on screen.' : 'Previewing the full video…');
@@ -925,16 +995,25 @@ async function run(record) {
     if (rec) { if (k === 0) rec.start(1000); else if (rec.state === 'paused') rec.resume(); }
     try { await c.v.play(); }
     catch (e) { c.v.muted = true; muted = true; try { await c.v.play(); } catch (e2) {} }
+    if (seq.music) music.el.play().catch(() => {});
     await new Promise(res => { seq.wait = { c, res }; });
     c.v.pause();
+    if (seq.music) music.el.pause();
     if (rec && rec.state === 'recording') rec.pause();
     seq.doneT += clipLen(c);
   }
   const cancelled = seq.cancel;
   clips.forEach(c => { c.v.muted = false; });
+  if (seq.music) { music.el.pause(); music.gain.gain.value = musicVol(); }
+  if (clipBus) clipBus.gain.value = 1;
+  let blocked = '', left = '';
   if (rec) {
     if (rec.state !== 'inactive') { const stopped = new Promise(r => rec.onstop = r); rec.stop(); await stopped; }
     if (!cancelled && chunks.length) {
+      const counted = await countVideo();
+      if (!counted.ok) blocked = counted.msg; else left = counted.left;
+    }
+    if (!cancelled && chunks.length && !blocked) {
       const type = rec.mimeType || mime || 'video/webm';
       const blob = new Blob(chunks, { type });
       if (outUrl) URL.revokeObjectURL(outUrl);
@@ -949,7 +1028,7 @@ async function run(record) {
   seq = null;
   $('#progw').hidden = true;
   render();
-  status(cancelled ? 'Stopped.' : record ? (muted ? 'Done, but your browser blocked the sound. Press Make my video again to retry.' : 'Done! Download your video below.') : 'Preview finished.');
+  status(cancelled ? 'Stopped.' : blocked ? blocked : record ? (muted ? 'Done, but your browser blocked the sound. Press Make my video again to retry.' : 'Done! Download your video below.' + left) : 'Preview finished.');
 }
 $('#dl').addEventListener('click', async e => {
   if (!saver || !outBlob) return;
@@ -957,13 +1036,69 @@ $('#dl').addEventListener('click', async e => {
   try { await saver.save({ filename: $('#dl').download, data: outBlob }); status('Saved.'); }
   catch (err) { status(err && err.code === 'declined' ? 'Download cancelled.' : "Couldn't save here. Right-click the video above and choose Save video as."); }
 });
-$('#exp').addEventListener('click', () => {
-  if (hasAccess()) { run(true); return; }
-  status((acct.code ? 'Subscribe again' : 'Start your free trial') + ' to save your video. Your clips stay loaded.');
-  goPricing();
+$('#exp').addEventListener('click', async () => {
+  if (seq) return;
+  if (hasAccess() && !isStudio() && acct.s.limit && (acct.s.used || 0) >= acct.s.limit) await refresh(); // maybe a new month started
+  if (!hasAccess()) {
+    status((acct.code ? 'Subscribe again' : 'Start your free trial') + ' to save your video. Your clips stay loaded.');
+    goPricing(); return;
+  }
+  const s = acct.s;
+  if (music.on && !isStudio()) {
+    status('Background music is part of Studio. Upgrade to Studio, or remove the music to make your video.');
+    goPricing(); return;
+  }
+  if (!isStudio() && s.limit && (s.used || 0) >= s.limit) {
+    status("You've made all " + s.limit + ' videos for this month' + (s.period_end ? ' (more on ' + day(s.period_end) + ')' : '') + '. Upgrade to Studio for unlimited videos.');
+    goPricing(); return;
+  }
+  run(true);
 });
 $('#prev').addEventListener('click', () => run(false));
 $('#stop').addEventListener('click', () => { if (seq) seq.cancel = true; });
+
+/* ---------- background music (Studio) ---------- */
+const musicVol = () => $('#mvol').value / 100;
+function renderMusic() {
+  $('#mvolv').textContent = $('#mvol').value + '%';
+  $('#cvolv').textContent = $('#cvol').value + '%';
+  $('#mctl').hidden = $('#mclear').hidden = !music.on;
+  $('#mpick').textContent = music.on ? 'Change music' : 'Choose music';
+  if (isStudio()) $('#mlock').textContent = music.on ? 'Press Preview all to hear it.' : '';
+  else $('#mlock').innerHTML = music.on
+    ? 'Press Preview all to hear it. Saving a video with music needs <a href="#pricing">Studio</a>.'
+    : 'You can try it in the preview. Saving a video with music needs <a href="#pricing">Studio</a>.';
+}
+$('#mpick').addEventListener('click', () => { if (!seq) $('#mfile').click(); });
+$('#mfile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  audio();
+  if (!actx) { $('#mlock').textContent = "Your browser can't mix music. Try Chrome, Edge or Safari."; return; }
+  if (!music.el) {
+    music.el = new Audio(); music.el.loop = true; music.el.preload = 'auto';
+    music.node = actx.createMediaElementSource(music.el);
+    music.gain = actx.createGain(); music.node.connect(music.gain);
+    music.gain.connect(actx.destination); music.gain.connect(dest);
+  }
+  const url = URL.createObjectURL(f);
+  music.el.src = url;
+  const ok = await waitEv(music.el, 'loadedmetadata', 10000);
+  if (!ok) { URL.revokeObjectURL(url); if (!music.on) music.el.removeAttribute('src'); $('#mlock').textContent = "That file couldn't be played. Try an MP3 or M4A."; return; }
+  if (music.url) URL.revokeObjectURL(music.url);
+  music.url = url; music.on = true;
+  $('#mname').textContent = f.name;
+  renderMusic();
+});
+$('#mclear').addEventListener('click', () => {
+  if (seq) return;
+  music.on = false; music.el.pause(); music.el.removeAttribute('src'); music.el.load();
+  if (music.url) URL.revokeObjectURL(music.url); music.url = null;
+  $('#mname').textContent = '';
+  renderMusic();
+});
+$('#mvol').addEventListener('input', () => { if (music.gain && !(seq && seq.music && seq.last && seq.last.v.currentTime > seq.last.end - 1.5)) music.gain.gain.value = musicVol(); renderMusic(); });
+$('#cvol').addEventListener('input', () => { if (seq && seq.music && clipBus) clipBus.gain.value = $('#cvol').value / 100; renderMusic(); });
 
 /* ---------- subscription ---------- */
 const store = {
@@ -975,6 +1110,26 @@ const acct = { code: store.get('rc_code'), s: null };
 try { acct.s = JSON.parse(store.get('rc_status') || 'null'); } catch (e) {}
 function saveAcct() { store.set('rc_code', acct.code); store.set('rc_status', acct.s ? JSON.stringify(acct.s) : null); }
 function hasAccess() { return !!(acct.code && acct.s && acct.s.active); }
+function isStudio() { return hasAccess() && acct.s.plan === 'studio'; }
+async function countVideo() {
+  // Counts one video against a Creator plan. Studio is unlimited.
+  try {
+    const d = await api('/export', { code: acct.code });
+    setStatus(d); renderAcct();
+    if (d.plan === 'studio' || !d.limit) return { ok: true, left: '' };
+    const n = Math.max(0, d.limit - (d.used || 0));
+    return { ok: true, left: ' You have ' + n + ' of ' + d.limit + ' videos left this month.' };
+  } catch (e) {
+    if (e.status === 402 || e.status === 401) {
+      if (e.code === 'limit' && acct.s) { acct.s.used = acct.s.limit; saveAcct(); }
+      if (e.code === 'inactive' && acct.s) { acct.s.active = false; saveAcct(); }
+      if (e.status === 401) { acct.code = null; acct.s = null; saveAcct(); }
+      renderAcct();
+      return { ok: false, msg: e.message };
+    }
+    return { ok: true, left: '' }; // server unreachable: don't punish the customer
+  }
+}
 async function api(path, body) {
   if (!API) { const e = new Error("Checkout isn't switched on yet. Please check back soon."); e.code = 'no_api'; throw e; }
   let r;
@@ -990,22 +1145,33 @@ function goPricing() { $('#pricing').scrollIntoView({ behavior: matchMedia('(pre
 function msg(id, text, err) { const m = $(id); m.textContent = text; m.classList.toggle('err', !!err); }
 function renderAcct() {
   const on = hasAccess(), s = acct.s;
-  $('#acct').textContent = on ? 'My subscription' : acct.code ? 'Renew' : 'Start free trial';
+  $('#acct').textContent = on ? 'My plan' : acct.code ? 'Renew' : 'Start free trial';
+  const studio = on && s.plan === 'studio', price = studio ? '$25' : '$8';
   $('#buyArea').hidden = on; $('#haveArea').hidden = !on;
-  if (!on && acct.code && s && !s.active) { $('#buy').textContent = 'Subscribe again'; msg('#buymsg', 'Your subscription has ended. Subscribe again to keep making videos (no new trial).'); }
+  if (!on && acct.code && s && !s.active) { $('#buy').textContent = 'Get Creator'; $('#buyc').textContent = '$8 a month, starting today (your free trial was already used).'; msg('#buymsg', 'Your subscription has ended. Pick a plan to keep making videos.'); }
+  renderMusic();
   if (on) {
     $('#mycode').textContent = acct.code;
     let a = '', b = '';
     if (s.status === 'trialing') {
       a = 'Free trial until ' + day(s.trial_end);
-      b = s.cancel_at_period_end ? "Cancelled: you won't be charged, and access ends then." : 'After that, $8 a month. Cancel before then to pay nothing.';
+      b = s.cancel_at_period_end ? "Cancelled: you won't be charged, and access ends then." : 'After that, ' + price + ' a month. Cancel before then to pay nothing.';
     } else if (s.status === 'past_due') {
       a = 'Payment failed'; b = 'Update your card under Manage subscription to keep access.';
     } else {
       a = s.cancel_at_period_end ? 'Cancelled: access until ' + day(s.cancel_at || s.period_end) : 'Active: renews ' + day(s.period_end);
-      b = s.cancel_at_period_end ? 'You can restart it any time before then under Manage subscription.' : '$8 a month. Cancel any time.';
+      b = s.cancel_at_period_end ? 'You can restart it any time before then under Manage subscription.' : price + ' a month. Cancel any time.';
     }
     $('#stat').textContent = a; $('#stat2').textContent = b;
+    $('#planTag').textContent = (studio ? 'Studio' : 'Creator') + ' plan · ' + price + ' a month';
+    const lim = !studio && s.limit;
+    $('#usage').hidden = !lim;
+    if (lim) {
+      const used = Math.min(s.used || 0, s.limit);
+      $('#ufill').style.width = (100 * used / s.limit) + '%';
+      $('#utext').textContent = used + ' of ' + s.limit + ' videos used' + (s.period_end ? '. Resets ' + day(s.period_end) + '.' : '.');
+    }
+    $('#upArea').hidden = studio;
   }
 }
 async function refresh() {
@@ -1032,9 +1198,11 @@ async function claimFromUrl() {
     acct.code = d.code; setStatus(d);
     renderAcct();
     $('#wcode').textContent = d.code;
-    $('#wtext').textContent = d.status === 'trialing'
-      ? 'Your free trial is on until ' + day(d.trial_end) + '. Add your clips and make as many videos as you like.'
-      : 'Your subscription is active. Add your clips and make as many videos as you like.';
+    $('#wtext').textContent = d.plan === 'studio'
+      ? 'Your Studio plan is active: unlimited videos and background music.'
+      : d.status === 'trialing'
+        ? 'Your Creator free trial is on until ' + day(d.trial_end) + '. You can make up to ' + (d.limit || 20) + ' videos a month.'
+        : 'Your Creator plan is active. You can make up to ' + (d.limit || 20) + ' videos a month.';
     if ($('#welcome').showModal) $('#welcome').showModal();
     status('Add at least one clip to get started.');
   } catch (e) { status(e.message); }
@@ -1044,12 +1212,13 @@ async function claimFromUrl() {
 $('#acct').addEventListener('click', () => goPricing());
 $('#buyf').addEventListener('submit', async e => {
   e.preventDefault();
+  const plan = e.submitter && e.submitter.dataset.plan === 'studio' ? 'studio' : 'creator';
   const email = $('#email').value.trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('#buymsg', 'Enter a valid email address.', true); $('#email').focus(); return; }
-  $('#buy').disabled = true; msg('#buymsg', 'Opening secure checkout…');
-  try { const d = await api('/checkout', { email }); location.href = d.url; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('#buymsg', 'Enter your email above first.', true); $('#email').focus(); return; }
+  $('#buy').disabled = $('#buyS').disabled = true; msg('#buymsg', 'Opening secure checkout…');
+  try { const d = await api('/checkout', { email, plan }); location.href = d.url; }
   catch (err) {
-    msg('#buymsg', err.message, true); $('#buy').disabled = false;
+    msg('#buymsg', err.message, true); $('#buy').disabled = $('#buyS').disabled = false;
     if (err.code === 'already_subscribed') { $('#restore').open = true; $('#code').focus(); }
   }
 });
@@ -1065,6 +1234,11 @@ $('#codef').addEventListener('submit', async e => {
   } catch (err) { msg('#codemsg', err.message, true); }
   $('#codebtn').disabled = false;
 });
+$('#upgrade').addEventListener('click', async () => {
+  $('#upgrade').disabled = true; msg('#managemsg', 'Opening…');
+  try { const d = await api('/portal', { code: acct.code, upgrade: true }); location.href = d.url; }
+  catch (err) { msg('#managemsg', err.message, true); $('#upgrade').disabled = false; }
+});
 $('#manage').addEventListener('click', async () => {
   $('#manage').disabled = true; msg('#managemsg', 'Opening…');
   try { const d = await api('/portal', { code: acct.code }); location.href = d.url; }
@@ -1079,7 +1253,10 @@ $('#copy').addEventListener('click', e => copy(acct.code, e.currentTarget));
 $('#wcopy').addEventListener('click', e => copy($('#wcode').textContent, e.currentTarget));
 
 renderAcct();
-claimFromUrl().then(claimed => { if (!claimed) refresh(); });
+if (new URLSearchParams(location.search).has('upgraded')) {
+  history.replaceState(null, '', location.pathname + location.hash);
+  refresh().then(() => status(isStudio() ? 'Welcome to Studio: unlimited videos and background music are on.' : 'Checking your upgrade… refresh the page in a moment if it still shows Creator.'));
+} else claimFromUrl().then(claimed => { if (!claimed) refresh(); });
 
 render();
 (document.fonts ? document.fonts.load('100px Anton') : Promise.resolve()).catch(() => {}).finally(() => requestAnimationFrame(frame));

@@ -4,7 +4,7 @@
 live Stripe plan `price_1UoYtrDwHsixdUg3JMZJXfZI` and portal `bpc_1UoYtyDwHsixdUg30llbAs5a`.
 The steps below are kept for reference.
 
-RankCut charges $8 a month after a 7-day free trial. Three pieces make that work:
+RankCut has two plans: Creator ($8/month, 7-day free trial, 20 videos a month) and Studio ($25/month, unlimited videos plus background music). Three pieces make that work:
 
 | Piece | Where it runs | What it does |
 | --- | --- | --- |
