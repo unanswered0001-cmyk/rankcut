@@ -105,7 +105,7 @@ function card(r) {
 }
 $('#f').addEventListener('submit', async e => {
   e.preventDefault();
-  const key = $('#key').value, query = $('#q').value.trim();
+  const key = $('#key').value.trim(), query = $('#q').value.trim();
   const msg = (t, err) => { $('#msg').textContent = t; $('#msg').className = err ? 'err' : 'mute'; };
   if (!key) { msg('Enter the admin password.', true); $('#key').focus(); return; }
   if (!query) { msg("Enter the customer's email or Stripe customer ID.", true); $('#q').focus(); return; }
@@ -114,7 +114,7 @@ $('#f').addEventListener('submit', async e => {
   try {
     const r = await fetch(API + '/admin/lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, query }) });
     let d = {}; try { d = await r.json(); } catch (err) {}
-    if (!r.ok) { msg(d.error || 'Something went wrong. Try again.', true); if (d.code === 'bad_admin') $('#key').select(); return; }
+    if (!r.ok) { msg(d.error || 'Something went wrong. Try again.', true); if (d.code === 'bad_admin') { try { sessionStorage.removeItem('rc_admin'); } catch (e) {} $('#key').select(); } return; }
     if (!d.results.length) { msg('No customer found for "' + query + '". Check the spelling, or search Stripe → Customers.', true); return; }
     msg(d.results.length === 1 ? 'Found 1 customer.' : 'Found ' + d.results.length + ' customers with this email. The one with access is usually the right one.');
     d.results.sort((a, b) => (b.active - a.active) || ((b.created || 0) - (a.created || 0))).forEach(x => $('#out').append(card(x)));

@@ -249,7 +249,8 @@ async function sameSecret(a, b) {
 }
 async function adminLookup(env, { key, query }) {
   if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 20) throw new UserError("The lookup tool isn't set up yet: add an ADMIN_KEY secret (20+ characters) to the worker.", 503, 'not_setup');
-  if (!key || !(await sameSecret(key, env.ADMIN_KEY))) {
+  // Trim both sides: a space copied along with the password is the usual cause of a mismatch.
+  if (!key || !(await sameSecret(String(key).trim(), String(env.ADMIN_KEY).trim()))) {
     await new Promise(r => setTimeout(r, 800)); // slow down guessing
     console.warn('RankCut admin: wrong admin password');
     throw new UserError('Wrong admin password.', 401, 'bad_admin');
