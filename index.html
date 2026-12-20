@@ -45,6 +45,21 @@ label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
 .link .row input{flex:1 1 220px;width:auto}
 .link p{margin:6px 0 0}
 .link p.err{color:var(--red)}
+.rec{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.rec summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rec summary::-webkit-details-marker{display:none}
+.rec summary::before{content:"⏺";color:var(--red);font-size:15px}
+.rec summary span{font-size:14px;color:var(--mute)}
+.rec[open] summary{border-bottom:1px solid var(--line)}
+.rec > div,.rec > p{padding:4px 16px 16px}
+.rec ol{padding-left:20px;margin:10px 0 14px;display:grid;gap:8px;font-size:15px}
+.rec .row input{flex:1 1 200px;width:auto}
+.rec p.err{color:var(--red)}
+.recbtn{display:inline-flex;align-items:center;gap:10px}
+.recbtn i{width:12px;height:12px;border-radius:50%;background:currentColor}
+.recbtn.on{background:#111;color:#fff}
+.recbtn.on i{border-radius:2px;background:var(--red);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.3}}
 input[type=url]{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .drop small{color:var(--mute);font-size:14px}
 #list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
@@ -169,8 +184,27 @@ dialog form button{width:100%}
           <button type="submit" id="addurl">Add link</button>
         </div>
         <p class="note" id="urlmsg">Paste a link that ends in a video file, like .mp4 or .webm. Dropbox share links work too.</p>
-        <p class="note">Have a YouTube, TikTok or Instagram video? <a href="#clips">Search for clips and see how to save them.</a></p>
       </form>
+      <details class="rec" id="rec">
+        <summary><b>Record a clip from another tab</b><span>Easiest way to use a YouTube or TikTok video</span></summary>
+        <div id="recsteps">
+          <ol>
+            <li>Paste the video's link and press <b>Open video</b>. (Or open it yourself in another tab.)
+              <div class="row" style="margin:8px 0 0">
+                <input type="url" id="recurl" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…">
+                <button type="button" id="recopen">Open video</button>
+              </div>
+            </li>
+            <li>In that tab, set quality to <b>1080p</b> (⚙ on YouTube) and pause just before the part you want.</li>
+            <li>Come back here and press <b>Start recording</b>. Pick the video's tab, turn on <b>Share tab audio</b>, then press <b>Share</b>. You'll be taken to the video.</li>
+            <li>Press <b>F</b> for full screen and play the part you want. Then press <b>Esc</b> and click <b>Stop sharing</b> at the top. Come back here: the clip is in your list, ready to trim.</li>
+          </ol>
+          <button type="button" id="recgo" class="go recbtn"><i></i><span>Start recording</span></button>
+          <p class="note" id="recmsg">Works on a computer in Chrome or Edge. Only record clips you have permission to use.</p>
+        </div>
+        <p class="note" id="recno" hidden>Your browser can't record other tabs. On a phone, use your phone's screen recorder, then add the file above. <a href="#clips">See how</a>.</p>
+      </details>
+      <p class="note" style="margin:8px 0 0">Need clips? <a href="#clips">Search YouTube, TikTok and free stock sites, and see how to save videos.</a></p>
       <ul id="list" aria-label="Ranked clips"></ul>
       <div class="sum" id="sum" hidden><span>Top of the list is #1. Use the arrows to re-rank.</span><span id="total"></span></div>
     </div>
@@ -268,7 +302,7 @@ dialog form button{width:100%}
     <p class="finder-note" id="fnote">Results open in a new tab, so your RankCut project stays open here. Pexels and Pixabay clips are free to use.</p>
   </form>
 
-  <p class="guide-lead"><b>2. Save the clip</b> using the steps for where it's from:</p>
+  <p class="guide-lead"><b>2. Get the clip into RankCut.</b> On a computer, the easiest way is <a href="#rec" id="torec">Record a clip from another tab</a>, at the top of the page. It works for YouTube, TikTok and Instagram. Or save the file using the steps for where it's from:</p>
   <div class="guide">
     <article>
       <h3><i style="background:#ff0033"></i>YouTube (your own videos)</h3>
@@ -328,7 +362,7 @@ dialog form button{width:100%}
     </article>
   </div>
 
-  <p class="guide-lead"><b>3. Add it to RankCut.</b> Scroll up to <a href="#top">Add your clips</a> and drop in the file, or tap to pick it from your camera roll.</p>
+  <p class="guide-lead"><b>3. Add the file to RankCut.</b> Scroll up to <a href="#top">Add your clips</a> and drop in the file, or tap to pick it from your camera roll.</p>
   <p class="rights"><b>Only use clips you have the right to use.</b> YouTube, Instagram and TikTok can remove videos or strike accounts over copyright, even in ranking videos.</p>
 </div></section>
 
@@ -585,6 +619,16 @@ const seek = (v, t) => new Promise(r => {
 function tidy(name) {
   return name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
 }
+function fixDuration(v) {
+  // Recordings made in the browser often don't store their length. Seeking far ahead makes the browser work it out.
+  return new Promise(r => {
+    const done = () => { clearTimeout(t); v.removeEventListener('durationchange', h); v.currentTime = 0; r(); };
+    const h = () => { if (isFinite(v.duration)) done(); };
+    const t = setTimeout(done, 8000);
+    v.addEventListener('durationchange', h);
+    v.currentTime = 1e7;
+  });
+}
 async function add(files) {
   audio();
   const bad = [];
@@ -596,6 +640,7 @@ async function add(files) {
     v.src = URL.createObjectURL(f);
     $('#vids').appendChild(v);
     const ok = await waitEv(v, 'loadedmetadata', 15000);
+    if (ok && v.duration === Infinity) await fixDuration(v);
     if (!ok || !isFinite(v.duration) || !v.videoWidth) { bad.push(f.name); URL.revokeObjectURL(v.src); v.remove(); continue; }
     const c = { id: nextId++, name: f.name, v, dur: v.duration, start: 0, end: v.duration, label: tidy(f.name), thumb: '' };
     clips.push(c); hook(c);
@@ -674,6 +719,79 @@ for (const ev of ['dragenter', 'dragover']) $('#drop').addEventListener(ev, e =>
 for (const ev of ['dragleave', 'drop']) $('#drop').addEventListener(ev, e => { e.preventDefault(); $('#drop').classList.remove('over'); });
 $('#drop').addEventListener('drop', e => add([...e.dataTransfer.files]));
 
+/* ---------- record from another tab ---------- */
+const canRec = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.MediaRecorder);
+let rec = null, recN = 0;
+if (!canRec) { $('#recsteps').hidden = true; $('#recno').hidden = false; }
+function rmsg(s, err) { const m = $('#recmsg'); m.textContent = s; m.classList.toggle('err', !!err); }
+function recUI() {
+  const b = $('#recgo');
+  b.classList.toggle('on', !!rec);
+  if (!rec) { b.querySelector('span').textContent = 'Start recording'; return; }
+  const t = Math.floor((Date.now() - rec.t0) / 1000);
+  b.querySelector('span').textContent = 'Stop recording (' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0') + ')';
+}
+$('#recopen').addEventListener('click', () => {
+  const raw = $('#recurl').value.trim();
+  let u = null;
+  try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (e) {}
+  if (!raw || /\s/.test(raw) || !u || !/\./.test(u.hostname)) { rmsg("Paste the video's link first, or open the video yourself in another tab.", true); return; }
+  window.open(u.href, '_blank', 'noopener');
+  rmsg('The video is open in a new tab. Get it ready (step 2), then come back and press Start recording.');
+});
+function stopRec() {
+  if (!rec || rec.stopping) return;
+  rec.stopping = true;
+  clearInterval(rec.timer); clearTimeout(rec.cap);
+  if (rec.mr.state !== 'inactive') rec.mr.stop();
+  rec.stream.getTracks().forEach(t => t.stop());
+}
+$('#recgo').addEventListener('click', async () => {
+  if (rec) { stopRec(); return; }
+  if (seq) { rmsg('Wait for your video to finish making first.', true); return; }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 30, width: { ideal: 1920 }, height: { ideal: 1080 }, displaySurface: 'browser' },
+      audio: true, selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'include'
+    });
+  } catch (e) {
+    rmsg(e && e.name === 'NotAllowedError' ? "Recording didn't start. Press Start recording and pick the video's tab." : "Your browser couldn't start recording. Try Chrome or Edge on a computer.", true);
+    return;
+  }
+  const hasAudio = stream.getAudioTracks().length > 0;
+  const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  let mr;
+  try { mr = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : { videoBitsPerSecond: 8e6 }); }
+  catch (e) { stream.getTracks().forEach(t => t.stop()); rmsg("Your browser couldn't record this. Try Chrome or Edge.", true); return; }
+  const chunks = [];
+  rec = { stream, mr, t0: Date.now(), stopping: false };
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = async () => {
+    rec = null; recUI();
+    const type = (mr.mimeType || mime || 'video/webm').split(';')[0];
+    const blob = new Blob(chunks, { type });
+    if (blob.size < 2000) { rmsg('Nothing was recorded. Try again, and play the video while recording.', true); return; }
+    recN++;
+    const f = new File([blob], 'Recording ' + recN + (type === 'video/mp4' ? '.mp4' : '.webm'), { type });
+    rmsg('Adding your recording…');
+    const before = clips.length;
+    await add([f]);
+    if (clips.length > before) {
+      rmsg(hasAudio ? 'Added "Recording ' + recN + '". Trim off the start and end in the trim panel.'
+        : 'Added "Recording ' + recN + '", but with no sound. Next time, turn on "Share tab audio" before pressing Share.', !hasAudio);
+      $('#rec').open = false;
+    } else rmsg("The recording couldn't be opened. Try again in Chrome or Edge.", true);
+  };
+  stream.getVideoTracks()[0].addEventListener('ended', stopRec);
+  mr.start(1000);
+  rec.timer = setInterval(recUI, 500);
+  rec.cap = setTimeout(() => { stopRec(); }, 5 * 60 * 1000);
+  recUI();
+  rmsg(hasAudio ? 'Recording. Play the part you want, then press Stop sharing (or come back and press Stop). Limit: 5 minutes.'
+    : 'Recording, but without sound (Share tab audio was off). Stop and start again to include sound.', !hasAudio);
+});
+
 /* ---------- add by link ---------- */
 const SOCIAL = /(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com|twitch\.tv|reddit\.com|redd\.it|vimeo\.com|snapchat\.com|threads\.net|drive\.google\.com|kick\.com)$/i;
 function umsg(s, err) { const m = $('#urlmsg'); m.textContent = s; m.classList.toggle('err', !!err); }
@@ -691,6 +809,12 @@ $('#linkf').addEventListener('submit', async e => {
   let u;
   try { u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw); } catch (err) { u = null; }
   if (!raw || /\s/.test(raw) || !u || !/^https?:$/.test(u.protocol) || !/\.|^localhost$/.test(u.hostname)) { umsg('Paste a full link, starting with https://', true); return; }
+  if (SOCIAL.test(u.hostname) && canRec) {
+    umsg("Links to " + u.hostname.replace(/^www\./, '') + " can't be added directly, because that site blocks it. Record it instead: the steps are open below.", true);
+    $('#recurl').value = u.href; $('#rec').open = true;
+    $('#rec').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
   if (SOCIAL.test(u.hostname)) { umsg("Links to " + u.hostname.replace(/^www\./, '') + " pages can't be used: that site doesn't let other websites pull its videos. Save the clip to your device, then add the file. See \"Find and get your clips\" below.", true); return; }
   u = directUrl(u);
   audio();
@@ -961,6 +1085,7 @@ render();
 (document.fonts ? document.fonts.load('100px Anton') : Promise.resolve()).catch(() => {}).finally(() => requestAnimationFrame(frame));
 }
 
+document.getElementById('torec').addEventListener('click', e => { e.preventDefault(); const r = document.getElementById('rec'); r.open = true; r.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 // Clip finder: opens a search on another site in a new tab.
 (function(){
   const SITES = {
