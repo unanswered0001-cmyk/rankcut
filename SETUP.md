@@ -49,7 +49,7 @@ Put the worker address in `index.html`:
 <meta name="rankcut-api" content="https://rankcut-api.YOUR-NAME.workers.dev">
 ```
 
-Then merge the `subscriptions` branch into `main` so GitHub Pages serves it.
+Done: the worker is at `https://rankcut-api.unanswered0001.workers.dev`. Then merge the `subscriptions` branch into `main` so GitHub Pages serves it.
 (Or give Claude the address and it will do both.)
 
 ## 3. Test with a fake card
