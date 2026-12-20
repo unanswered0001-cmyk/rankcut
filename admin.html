@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="rankcut-api" content="https://rankcut-api.unanswered0001.workers.dev">
+<title>RankCut operator lookup</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#121212,#f2f2ef);--mute:light-dark(#5c5c58,#a8a8a2);--panel:light-dark(#f2f2ef,#1d1d1b);--line:light-dark(#dcdcd6,#34342f);--red:#e3120b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px max(5vw,16px) 48px}
+h1{font:400 clamp(34px,5vw,48px)/1.05 Anton,Impact,sans-serif;margin:0 0 8px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+form{display:grid;gap:12px;margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+input[type=password],input[type=text]{font:16px Inter,system-ui,sans-serif;min-height:46px;width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+button{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff;justify-self:start}
+button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.err{color:var(--red);font-weight:600}
+.warn{border-left:4px solid var(--red);background:var(--panel);padding:12px 14px;border-radius:10px}
+.res{border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px;display:grid;gap:10px}
+.res h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel)}
+.tag.on{background:#1f7a3a;color:#fff}.tag.off{background:var(--red);color:#fff}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+.code{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border-radius:10px;padding:8px 8px 8px 14px}
+.code code{flex:1 1 220px;font:600 15px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+textarea{width:100%;min-height:150px;font:15px/1.5 Inter,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+a{color:inherit;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Operator lookup</h1>
+  <p class="mute">For RankCut operators only. Find a customer's plan and access code when they've lost it.</p>
+  <p class="warn"><b>Only send a code to the email address that paid.</b> If someone writes from a different address, ask them to email from the address they subscribed with. A code gives full access to that subscription.</p>
+
+  <form id="f" novalidate>
+    <div><label for="key">Admin password</label><input type="password" id="key" autocomplete="current-password" spellcheck="false"></div>
+    <label class="chk"><input type="checkbox" id="keep"> Remember the password until I close this tab</label>
+    <div><label for="q">Customer email or Stripe customer ID</label><input type="text" id="q" autocomplete="off" spellcheck="false" placeholder="customer@example.com or cus_…"></div>
+    <button class="go" type="submit" id="go">Look up</button>
+    <p id="msg" class="mute" role="status" style="margin:0"></p>
+  </form>
+  <div id="out"></div>
+  <p class="mute" style="margin-top:28px;font-size:14px"><a href="./">← Back to RankCut</a></p>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+let API = (document.querySelector('meta[name="rankcut-api"]') || {}).content || '';
+try { API = localStorage.getItem('rc_api') || API; } catch (e) {}
+const SITE = location.href.replace(/admin\.html.*$/, '');
+const day = t => t ? new Date(t * 1000).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '';
+try { const k = sessionStorage.getItem('rc_admin'); if (k) { $('#key').value = k; $('#keep').checked = true; } } catch (e) {}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function copyBtn(text, label) {
+  const b = el('button', '', label || 'Copy'); b.type = 'button';
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = label || 'Copy'; }, 1600);
+  });
+  return b;
+}
+function statusText(r) {
+  if (r.status === 'none') return 'No RankCut subscription';
+  const plan = r.plan === 'studio' ? 'Studio ($25)' : 'Creator ($8)';
+  const st = { trialing: 'Free trial', active: 'Active', past_due: 'Payment failed', canceled: 'Ended', unpaid: 'Unpaid', incomplete: 'Not finished', incomplete_expired: 'Never finished', paused: 'Paused' }[r.status] || r.status;
+  return plan + ' · ' + st + (r.cancel_at_period_end ? ' (cancelled, ends ' + day(r.cancel_at || r.period_end) + ')' : '');
+}
+function card(r) {
+  const box = el('div', 'res');
+  const head = el('div', 'row');
+  head.append(el('h2', '', r.email || '(no email)'), el('span', 'tag ' + (r.active ? 'on' : 'off'), r.active ? 'Has access' : 'No access'));
+  box.append(head);
+  const dl = el('dl');
+  const add = (k, v) => { if (v) dl.append(el('dt', '', k), el('dd', '', v)); };
+  add('Plan', statusText(r));
+  add('Trial ends', r.status === 'trialing' ? day(r.trial_end) : '');
+  add('Renews / ends', r.period_end ? day(r.period_end) : '');
+  add('Videos this month', r.plan === 'creator' && r.limit ? (r.used || 0) + ' of ' + r.limit : r.plan === 'studio' ? 'Unlimited' : '');
+  add('Customer since', day(r.created));
+  add('Stripe customer', r.customer);
+  box.append(dl);
+  const code = el('div', 'code'); code.append(el('code', '', r.code), copyBtn(r.code, 'Copy code'));
+  box.append(el('label', '', 'Access code'), code);
+  const mail = 'Hi,\n\nHere is your RankCut access code:\n\n' + r.code + '\n\nTo use it, open ' + SITE + '#pricing, choose "Already subscribed? Enter your access code", paste the code and press Unlock this device.\n\nKeep it private: it unlocks your subscription on any device.\n\nThanks,\nRankCut';
+  const ta = el('textarea'); ta.value = mail; ta.setAttribute('aria-label', 'Reply email');
+  const links = el('div', 'row');
+  const a = el('a', '', 'Open in Stripe'); a.href = 'https://dashboard.stripe.com/customers/' + encodeURIComponent(r.customer); a.target = '_blank'; a.rel = 'noopener';
+  links.append(copyBtn(mail, 'Copy reply email'), a);
+  box.append(el('label', '', 'Reply email (check the address first)'), ta, links);
+  if (!r.active) box.append(el('p', 'mute', "This customer has no active subscription, so the code won't unlock anything until they subscribe again."));
+  return box;
+}
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const key = $('#key').value, query = $('#q').value.trim();
+  const msg = (t, err) => { $('#msg').textContent = t; $('#msg').className = err ? 'err' : 'mute'; };
+  if (!key) { msg('Enter the admin password.', true); $('#key').focus(); return; }
+  if (!query) { msg("Enter the customer's email or Stripe customer ID.", true); $('#q').focus(); return; }
+  try { if ($('#keep').checked) sessionStorage.setItem('rc_admin', key); else sessionStorage.removeItem('rc_admin'); } catch (err) {}
+  $('#go').disabled = true; msg('Looking up…'); $('#out').replaceChildren();
+  try {
+    const r = await fetch(API + '/admin/lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, query }) });
+    let d = {}; try { d = await r.json(); } catch (err) {}
+    if (!r.ok) { msg(d.error || 'Something went wrong. Try again.', true); if (d.code === 'bad_admin') $('#key').select(); return; }
+    if (!d.results.length) { msg('No customer found for "' + query + '". Check the spelling, or search Stripe → Customers.', true); return; }
+    msg(d.results.length === 1 ? 'Found 1 customer.' : 'Found ' + d.results.length + ' customers with this email. The one with access is usually the right one.');
+    d.results.sort((a, b) => (b.active - a.active) || ((b.created || 0) - (a.created || 0))).forEach(x => $('#out').append(card(x)));
+  } catch (err) { msg("Couldn't reach the server. Check your connection.", true); }
+  finally { $('#go').disabled = false; }
+});
+}
+</script>
+</body>
+</html>

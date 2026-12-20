@@ -3,6 +3,7 @@
 // Secrets (set with 'wrangler secret put'):
 //   STRIPE_SECRET_KEY  your Stripe secret key (sk_test_... or sk_live_...)
 //   CODE_SECRET        any long random string; signs customers' access codes
+//   ADMIN_KEY          password for the operators' lookup page (admin.html), 20+ characters
 // Variables (in wrangler.toml):
 //   PRICE_ID           the Stripe price for the Creator plan ($8, 7-day trial, limited videos)
 //   STUDIO_PRICE_ID    the Stripe price for the Studio plan ($25, unlimited, background music)
@@ -38,6 +39,7 @@ export default {
       if (path === '/status') return reply(await status(env, body));
       if (path === '/portal') return reply(await portal(env, body));
       if (path === '/export') return reply(await useVideo(env, body));
+      if (path === '/admin/lookup') return reply(await adminLookup(env, body));
       return reply({ error: 'Not found' }, 404);
     } catch (e) {
       if (e instanceof UserError) return reply({ error: e.message, code: e.code }, e.status);
@@ -235,4 +237,36 @@ async function portal(env, { code, upgrade }) {
     configuration: env.PORTAL_CONFIG || undefined
   });
   return { url: p.url };
+}
+
+/* ---------- operators: find a customer's access code ---------- */
+async function sameSecret(a, b) {
+  const h = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))));
+  const [x, y] = await Promise.all([h(a), h(b)]);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+async function adminLookup(env, { key, query }) {
+  if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 20) throw new UserError("The lookup tool isn't set up yet: add an ADMIN_KEY secret (20+ characters) to the worker.", 503, 'not_setup');
+  if (!key || !(await sameSecret(key, env.ADMIN_KEY))) {
+    await new Promise(r => setTimeout(r, 800)); // slow down guessing
+    console.warn('RankCut admin: wrong admin password');
+    throw new UserError('Wrong admin password.', 401, 'bad_admin');
+  }
+  query = String(query || '').trim();
+  let customers = [];
+  if (/^cus_[A-Za-z0-9]+$/.test(query)) {
+    try { customers = [await stripe(env, 'GET', '/customers/' + query)]; } catch (e) { customers = []; }
+  } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(query)) {
+    const found = await stripe(env, 'GET', '/customers', { email: query.toLowerCase(), limit: 10 });
+    customers = found.data || [];
+  } else throw new UserError('Enter the email address the customer paid with, or a Stripe customer ID (cus_…).');
+  const results = [];
+  for (const c of customers.filter(c => c && !c.deleted)) {
+    const sub = await bestSub(env, c.id);
+    results.push({ customer: c.id, email: c.email || '', created: c.created || null, code: await makeCode(env, c.id), ...summary(env, sub) });
+  }
+  console.log('RankCut admin: lookup returned ' + results.length + ' customer(s)');
+  return { results };
 }

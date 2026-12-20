@@ -71,3 +71,11 @@ subscription in the Stripe dashboard (sandbox), then try **Manage subscription �
 3. In Cloudflare, replace `PRICE_ID`, `PORTAL_CONFIG` and `STRIPE_SECRET_KEY`
    (now `sk_live_...`) with the live values.
 4. Done: Terms and Privacy are filled in (AIIV, unanswered0001@gmail.com, Idaho).
+
+## Operator lookup (lost access codes)
+
+`admin.html` lets operators find a customer's plan and access code by email.
+It needs a worker secret called `ADMIN_KEY`: a password of 20+ characters that
+you choose. Add it in Cloudflare → rankcut-api → Settings → Variables and
+Secrets → Add → Type **Secret**, then Deploy. Share it only with operators;
+change it whenever an operator leaves.
