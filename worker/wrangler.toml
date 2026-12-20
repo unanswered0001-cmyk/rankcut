@@ -3,9 +3,10 @@ main = "index.js"
 compatibility_date = "2026-11-01"
 
 [vars]
-# Stripe SANDBOX (test mode) values. Swap for live values when you launch.
-PRICE_ID = "price_1UoX5fDRZbUSTSXGxpvmpofs"
-PORTAL_CONFIG = "bpc_1UoXEiDRZbUSTSXGkoK99NAN"
+# Stripe LIVE values (account AIIV).
+# Sandbox values, for testing: PRICE_ID price_1UoX5fDRZbUSTSXGxpvmpofs, PORTAL_CONFIG bpc_1UoXEiDRZbUSTSXGkoK99NAN
+PRICE_ID = "price_1UoYtrDwHsixdUg3JMZJXfZI"
+PORTAL_CONFIG = "bpc_1UoYtyDwHsixdUg30llbAs5a"
 SITE_URL = "https://unanswered0001-cmyk.github.io/rankcut/"
 ALLOWED_ORIGINS = "https://unanswered0001-cmyk.github.io"
 TRIAL_DAYS = "7"

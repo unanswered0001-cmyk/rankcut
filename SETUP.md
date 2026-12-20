@@ -1,5 +1,9 @@
 # Turning on RankCut subscriptions
 
+**Status: live.** The worker runs at https://rankcut-api.unanswered0001.workers.dev with the
+live Stripe plan `price_1UoYtrDwHsixdUg3JMZJXfZI` and portal `bpc_1UoYtyDwHsixdUg30llbAs5a`.
+The steps below are kept for reference.
+
 RankCut charges $8 a month after a 7-day free trial. Three pieces make that work:
 
 | Piece | Where it runs | What it does |
