@@ -38,7 +38,7 @@ export default {
       return reply({ error: 'Not found' }, 404);
     } catch (e) {
       if (e instanceof UserError) return reply({ error: e.message, code: e.code }, e.status);
-      console.error(e);
+      console.error('RankCut API error:', String(e && e.message), e && e.stripe ? JSON.stringify({ type: e.stripe.type, code: e.stripe.code, param: e.stripe.param }) : '');
       return reply({ error: 'Something went wrong. Please try again.' }, 500);
     }
   }
@@ -66,7 +66,7 @@ async function stripe(env, method, path, params = {}) {
     headers: {
       Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY,
       'Content-Type': 'application/x-www-form-urlencoded',
-      'Stripe-Version': '2024-06-20'
+      'Stripe-Version': '2025-03-31.basil'
     },
     body: method === 'GET' ? undefined : qs
   });
