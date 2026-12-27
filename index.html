@@ -5,12 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RankCut</title>
 <meta name="description" content="Ranking video maker for Shorts, Reels and TikTok. Upload your clips, trim them, put them in order and export one vertical countdown video. Runs in your browser, no watermark. Creator plan $8 a month with a 7-day free trial, or Studio $25 a month for unlimited videos and background music.">
+<link rel="canonical" href="https://unanswered0001-cmyk.github.io/rankcut/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#e3120b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RankCut">
+<meta property="og:title" content="RankCut: make ranking videos for Shorts, Reels and TikTok">
+<meta property="og:description" content="Drop in your clips, trim them, put them in order and get one vertical countdown video. Free to try, right in your browser.">
+<meta property="og:url" content="https://unanswered0001-cmyk.github.io/rankcut/">
+<meta property="og:image" content="https://unanswered0001-cmyk.github.io/rankcut/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RankCut turns your clips into a vertical countdown video">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RankCut: make ranking videos for Shorts, Reels and TikTok">
+<meta name="twitter:description" content="Drop in your clips, trim them, rank them and get one vertical countdown video.">
+<meta name="twitter:image" content="https://unanswered0001-cmyk.github.io/rankcut/og.png">
 <meta name="rankcut-api" content="https://rankcut-api.unanswered0001.workers.dev">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#121212,#f2f2f0);--mute:light-dark(#5c5c5c,#a8a8a4);--panel:light-dark(#f1f1ee,#1c1c1b);--line:light-dark(#dcdcd8,#2e2e2c);--red:#e3120b;--gold:#ffd60a}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121010);--ink:light-dark(#151111,#f4efee);--mute:light-dark(#5f5654,#aba2a0);--panel:light-dark(#f5f0ef,#1e1a19);--line:light-dark(#e2d9d7,#332d2c);--red:#e3120b;--gold:#ffd60a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -99,7 +115,7 @@ input[type=url]{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px
 .finder{margin-top:24px;padding:20px;border-radius:16px;background:var(--bg);border:1px solid var(--line);display:grid;gap:12px}
 .finder label{font-size:17px}
 .finder input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;color:inherit}
-.finder input:focus{outline:none;border-color:var(--red)}
+.finder input:focus{border-color:var(--red)}
 .finder-btns{display:flex;flex-wrap:wrap;gap:8px}
 .finder-btns button{font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px;border:0;background:var(--c);color:#fff;cursor:pointer}
 .finder-btns button:hover{filter:brightness(1.1)}
@@ -181,12 +197,45 @@ dialog form button{width:100%}
 @media(max-width:600px){nav .hide-s{display:none}.price{grid-template-columns:minmax(0,1fr)}}
 .vids{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
 [hidden]{display:none!important}
+/* polish: one hue for every shade, tinted shadows, one-line buttons, readable small text */
+:root{--tint:250 238 236;--shade:70 10 6}
+@media(prefers-color-scheme:dark){:root{--tint:38 22 20}}
+button,.btn{white-space:nowrap}
+.go{box-shadow:0 6px 18px -8px rgb(227 18 11/.7)}
+.go:hover{box-shadow:0 10px 24px -10px rgb(227 18 11/.8)}
+.dark :focus-visible{outline-color:var(--gold)}
+code,.codebox code,.times,#list .du,.sum{font-variant-numeric:slashed-zero tabular-nums}
+.note,.drop small,#status,.sum,.times,#list .du,.rec summary span,.finder-note,.guide p,.scard p{font-size:14px;font-weight:500}
+.pill,.badge{font-size:13px;font-weight:700}
+.skip{position:absolute;left:16px;top:-60px;z-index:9;background:var(--red);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700}
+.skip:focus{top:10px}
+.heroband{background:linear-gradient(180deg,rgb(var(--tint)/1) 0%,rgb(var(--tint)/.738) 19%,rgb(var(--tint)/.541) 34%,rgb(var(--tint)/.382) 47%,rgb(var(--tint)/.278) 56.5%,rgb(var(--tint)/.194) 65%,rgb(var(--tint)/.126) 73%,rgb(var(--tint)/.075) 80.2%,rgb(var(--tint)/.042) 86.1%,rgb(var(--tint)/.021) 91%,rgb(var(--tint)/.008) 95.2%,rgb(var(--tint)/0) 100%)}
+.phone{max-width:min(360px,calc((100svh - 190px) * 9 / 16 + 24px));box-shadow:0 24px 50px -22px rgb(var(--shade)/.6)}
+dialog{max-height:90svh;overflow:auto;box-shadow:0 24px 60px -20px rgb(var(--shade)/.55)}
+#list li{transition:border-color .15s ease-out,box-shadow .15s ease-out}
+#list li.on{box-shadow:0 8px 22px -14px rgb(227 18 11/.7)}
+.plan.best{border-color:var(--red);box-shadow:0 18px 40px -24px rgb(227 18 11/.55)}
+#result.show{animation:groupin .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes groupin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+blockquote{margin:0;font:clamp(26px,3.2vw,38px)/1.2 Anton,Impact,sans-serif;color:#fff;hanging-punctuation:first last;max-width:22ch}
+.hang{text-indent:-.42em}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px max(5vw,16px);background:rgb(var(--tint));border-bottom:1px solid var(--line);font-weight:600}
+.banner p{margin:0;max-width:none}
+.banner .row{margin:0}
+.more{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center;background:var(--panel);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.more h3{margin:0 0 4px}
+.more p{margin:0;color:var(--mute)}
+.xsell{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--panel);border-left:4px solid #2451ff;text-align:left;display:grid;gap:8px;justify-items:start}
+.xsell p{margin:0;font-weight:600;font-size:15px}
+@media(max-width:600px){.more{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#result.show{animation:none}#list li{transition:none}}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.stagebox{position:static;order:-1}.steps,.priv{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.checks,.grid2{grid-template-columns:minmax(0,1fr)}#list li{grid-template-columns:auto 44px minmax(0,1fr)}#list .ac{grid-column:1/-1;justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.prog i{transition:none}}
 </style>
 </head>
 <body>
+<a class="skip" href="#top">Skip to the video maker</a>
 <nav>
   <a class="logo" href="#top" aria-label="RankCut home">
     <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="14" width="8" height="15" rx="2" fill="#9a9a96"/><rect x="11" y="6" width="8" height="23" rx="2" fill="#e3120b"/><rect x="21" y="18" width="8" height="11" rx="2" fill="#c07a3a"/></svg>
@@ -196,14 +245,15 @@ dialog form button{width:100%}
   <a href="#clips" class="hide-s">Find clips</a>
   <a href="#studio" class="hide-s">Studio</a>
   <a href="#pricing">Pricing</a>
-  <button id="acct" class="go acct" type="button">Start free trial</button>
+  <button id="acct" class="go acct" type="button">Try it free</button>
 </nav>
+<div class="banner" id="banner" role="status" hidden><p id="btext"></p><div class="row"><button type="button" class="go" id="bgo"></button><button type="button" id="bx">Not now</button></div></div>
 
 <main id="top">
-<section class="band"><div class="wrap hero">
+<section class="band heroband"><div class="wrap hero">
   <div>
     <h1>Make ranking videos for Shorts and Reels</h1>
-    <p class="lead">Drop in your clips, trim each one, put them in order and get one vertical countdown video back.</p>
+    <p class="lead">Drop in your clips, trim each one, put them in order and get one vertical countdown video back. Your first ranking takes about five minutes.</p>
     <div class="tag"><span>7-day free trial</span><span>No watermark</span><span>Videos never leave your device</span><span>Cancel any time</span></div>
 
     <div class="panel">
@@ -367,6 +417,7 @@ dialog form button{width:100%}
       <video id="out" controls playsinline></video>
       <div class="ctl"><a id="dl" class="btn go" href="#" download>Download video</a></div>
       <p class="note" id="fmt"></p>
+      <div class="xsell"><p>Need more clips for your next ranking?</p><a class="btn" href="https://unanswered0001-cmyk.github.io/clipsplit/">Cut a long video into clips with ClipSplit</a></div>
       <div id="kit" style="text-align:left;margin-top:12px">
         <b>Ready to post</b>
         <div class="ctl" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="share" hidden>Share to TikTok, Instagram, YouTube…</button><button type="button" id="cover">Save cover image</button><button type="button" id="copyall">Copy title, description and hashtags</button></div>
@@ -481,7 +532,7 @@ dialog form button{width:100%}
 </div></section>
 
 <section class="band dark"><div class="wrap priv">
-  <div><div class="big">0 uploads</div></div>
+  <div><div class="big">0 uploads</div><blockquote class="hang" style="margin-top:18px">“Your clips never leave your device.”</blockquote></div>
   <div>
     <h2>Your clips stay on your device</h2>
     <p>RankCut does all the cutting and joining inside your browser. Nothing is sent to a server, so there is no upload wait, no file size limit beyond your device's memory and nobody else sees your footage.</p>
@@ -521,8 +572,8 @@ dialog form button{width:100%}
 </div></section>
 
 <section class="band" id="pricing"><div class="wrap">
-  <h2>Pick your plan</h2>
-  <p>Try Creator free for 7 days, or go straight to Studio for unlimited videos, music, branding and an end screen. Cancel any time.</p>
+  <h2>Start ranking today</h2>
+  <p>Try Creator free for 7 days, or go straight to Studio for unlimited videos, music, branding and an end screen. Sign-up takes about a minute, and you can cancel any time.</p>
   <div id="buyArea">
     <form id="buyf" novalidate>
       <div class="emailrow">
@@ -605,6 +656,13 @@ dialog form button{width:100%}
   <details><summary>Can I add a YouTube, TikTok or Instagram link?</summary><p>No. Those sites don't let other websites pull videos out of their pages. Save the clip to your device first (only if you have the right to use it), then add the file. Links straight to a video file, like one ending in .mp4, and Dropbox share links do work, as long as the site hosting the file allows it.</p></details>
   <details><summary>Some of my clips won't load</summary><p>Your browser has to be able to play a file before RankCut can use it. iPhone HEVC videos may not open in Chrome on Windows; try Safari or export the clip as standard MP4 (H.264) first.</p></details>
   <details><summary>Do I need the rights to the clips?</summary><p>Yes. Only use footage you own or have permission to use. Platforms can remove videos that break copyright rules.</p></details>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="more">
+    <div><h3>Have one long video instead?</h3><p>ClipSplit, from the same team, finds the best moments in a long video and cuts them into captioned vertical clips you can rank here.</p></div>
+    <a class="btn" href="https://unanswered0001-cmyk.github.io/clipsplit/">Try ClipSplit</a>
+  </div>
 </div></section>
 </main>
 
@@ -1312,7 +1370,7 @@ async function run(record) {
       const name = (o.title || 'ranking').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'ranking';
       $('#out').src = outUrl; $('#dl').href = outUrl; $('#dl').download = name + '.' + ext;
       $('#fmt').textContent = (ext === 'mp4' ? 'MP4' : 'WebM') + ' · 1080 × 1920 · ' + (blob.size / 1048576).toFixed(1) + ' MB' + (ext === 'webm' ? '. Instagram may not accept WebM; use Chrome, Edge or Safari for MP4.' : '');
-      $('#result').style.display = 'block';
+      $('#result').style.display = 'block'; $('#result').classList.remove('show'); void $('#result').offsetWidth; $('#result').classList.add('show');
       rkKit(o.title || 'Top 5');
     }
   }
@@ -1470,7 +1528,8 @@ function goPricing() { $('#pricing').scrollIntoView({ behavior: matchMedia('(pre
 function msg(id, text, err) { const m = $(id); m.textContent = text; m.classList.toggle('err', !!err); }
 function renderAcct() {
   const on = hasAccess(), s = acct.s;
-  $('#acct').textContent = on ? 'My plan' : acct.code ? 'Renew' : 'Start free trial';
+  setTimeout(renderBanner, 0);
+  $('#acct').textContent = on ? 'My plan' : acct.code ? 'Renew' : 'Try it free';
   const studio = on && s.plan === 'studio', price = studio ? '$25' : '$8';
   $('#buyArea').hidden = on; $('#haveArea').hidden = !on;
   if (!on && acct.code && s && !s.active) { $('#buy').textContent = 'Get Creator'; $('#buyc').textContent = '$8 a month, starting today (your free trial was already used).'; msg('#buymsg', 'Your subscription has ended. Pick a plan to keep making videos.'); }
@@ -1499,6 +1558,20 @@ function renderAcct() {
     $('#upArea').hidden = studio;
   }
 }
+function renderBanner() {
+  const s = acct.s, b = $('#banner');
+  let seen = ''; try { seen = sessionStorage.getItem('rc_banner') || ''; } catch (e) {}
+  let text = '', go = '', key = '';
+  if (acct.code && s && !s.active) { key = 'ended'; text = 'Welcome back! Your plan has ended, but RankCut is right where you left it. Pick a plan whenever you\'re ready.'; go = 'See plans'; }
+  else if (hasAccess() && s.status === 'trialing' && s.trial_end && !s.cancel_at_period_end && s.trial_end * 1000 - Date.now() < 3 * 864e5) { key = 'trial'; text = 'Your free trial ends ' + day(s.trial_end) + '. Keep going for $8 a month, or cancel any time under My plan.'; go = 'My plan'; }
+  else if (hasAccess() && s.limit && s.limit - (s.used || 0) <= 3) { key = 'limit'; const n = Math.max(0, s.limit - (s.used || 0)); text = n ? 'You have ' + n + ' video' + (n === 1 ? '' : 's') + ' left this month. Studio is unlimited.' : 'You\'ve made all your videos this month. Studio is unlimited, or your count resets ' + day(s.period_end) + '.'; go = 'See Studio'; }
+  else if (hasAccess()) { key = 'back'; text = 'Welcome back! ' + (s.limit ? Math.max(0, s.limit - (s.used || 0)) + ' of ' + s.limit + ' videos left this month.' : 'Studio is on: unlimited videos.') + ' Add your clips to start.'; go = 'Add clips'; }
+  b.hidden = !text || seen === key;
+  if (!text) return;
+  b.dataset.key = key; $('#btext').textContent = text; $('#bgo').textContent = go;
+}
+$('#bgo').addEventListener('click', () => { const k = $('#banner').dataset.key; if (k === 'back') { $('#drop').scrollIntoView({ block: 'center' }); $('#drop').focus({ preventScroll: true }); } else goPricing(); });
+$('#bx').addEventListener('click', () => { try { sessionStorage.setItem('rc_banner', $('#banner').dataset.key); } catch (e) {} $('#banner').hidden = true; });
 async function refresh() {
   if (!acct.code) return;
   try { setStatus(await api('/status', { code: acct.code })); }
